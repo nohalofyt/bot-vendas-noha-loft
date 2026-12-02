@@ -11,7 +11,9 @@ module.exports = {
     type: Discord.ApplicationCommandType.ChatInput,
 
     run: async (client, interaction) => {
-        if (interaction.user.id !== dono.get(`dono`)) {
+        const ehDono = interaction.user.id === dono.get(`dono`)
+        const ehPerm = dbp.has(`${interaction.user.id}`)
+        if (!ehDono && !ehPerm) {
             interaction.reply({ ephemeral:true, content: `${dbe.get(`13`)} | Você não tem permissão para usar este comando!`})
             return;
         }
@@ -113,6 +115,11 @@ module.exports = {
 
                             if (!dbp.get(`${newt}`)) {
                                 msg12.edit({content: `${dbe.get(`13`)} | O usário ${user} já não tinha perm para usar os meus comandos!`, ephemeral:true })
+                                return;
+                            }
+
+                            if (newt === dono.get(`dono`)) {
+                                msg12.edit({ content: `${dbe.get(`13`)} | Não é possível remover a permissão do dono do bot!`, ephemeral:true })
                                 return;
                             }
 

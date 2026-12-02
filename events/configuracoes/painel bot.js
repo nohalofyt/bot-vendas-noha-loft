@@ -8,6 +8,49 @@ const Discord = require("discord.js")
 const dbep = new JsonDatabase({ databasePath: "./json/emojisGlob.json"})
 const cfg = new JsonDatabase({ databasePath: "./json/configGlob.json"})
 const dbs = new JsonDatabase({ databasePath: "./json/saldo.json"})
+const { horariosAutoRepost, normalizarHorario, testarAutoRepost } = require("../../Functions/AutoRepost")
+
+function montarEmbedAutoRepost(interaction) {
+    const horarios = horariosAutoRepost()
+    const ligado = dbc.get("autorepost.sistema") === "ON"
+
+    const embed = new EmbedBuilder()
+    .setAuthor({ name: "Configurando Auto Repost", iconURL: interaction.user.displayAvatarURL({ dynamic: true })})
+    .setColor(dbc.get("color"))
+    .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- O Auto Repost reenvia todos os painéis de venda no horário definido, deixando eles sempre no fim do canal.`)
+    .setThumbnail(interaction.guild.iconURL({ dynamic: true }))
+    .addFields(
+        { name: `Sistema:`, value: ligado ? "`✅ Ligado`" : "`❌ Desligado`", inline: true },
+        { name: `Horários:`, value: horarios.length ? horarios.map(h => `\`${h}\``).join(", ") : "Nenhum horário definido.", inline: true },
+    )
+
+    const row = new ActionRowBuilder()
+    .addComponents(
+        new ButtonBuilder()
+        .setStyle(ligado ? 3 : 4)
+        .setCustomId(`config_mod_autorepost_sistema`)
+        .setLabel(ligado ? "Desligar Sistema" : "Ligar Sistema")
+        .setEmoji(dbep.get(ligado ? "4" : "2")),
+        new ButtonBuilder()
+        .setStyle(2)
+        .setCustomId(`config_mod_autorepost_horarios`)
+        .setLabel(`Alterar Horários`)
+        .setEmoji(dbep.get("34")),
+        new ButtonBuilder()
+        .setStyle(2)
+        .setCustomId(`config_mod_autorepost_agora`)
+        .setLabel(`Repostar Agora`)
+        .setEmoji(dbep.get("6")),
+        new ButtonBuilder()
+        .setStyle(1)
+        .setCustomId(`config_mod`)
+        .setLabel(`Voltar`)
+        .setEmoji(dbep.get("29")),
+    )
+
+    return { embeds: [embed], components: [row], content: "" }
+}
+
 module.exports = {
     name: "interactionCreate",
     run: async (interaction, client) => {
@@ -29,6 +72,11 @@ module.exports = {
                 .setCustomId(`config_mod_logs`)
                 .setLabel(`Moderação`)
                 .setEmoji(emjesc),
+                new ButtonBuilder()
+                .setStyle(2)
+                .setCustomId(`config_mod_autorepost`)
+                .setLabel(`Auto Repost`)
+                .setEmoji(dbep.get("6")),
             )
             const rowvol = new ActionRowBuilder()
             .addComponents(
@@ -39,6 +87,65 @@ module.exports = {
                 .setEmoji(emjvol),
             )
             interaction.update({ embeds: [embed], components: [row, rowvol], content: "", ephemeral:true})
+        }
+        if (interaction.customId === "config_mod_autorepost") {
+            await interaction.update(montarEmbedAutoRepost(interaction))
+        }
+        if (interaction.customId === "config_mod_autorepost_sistema") {
+            const ligado = dbc.get(`autorepost.sistema`) === "ON"
+            dbc.set(`autorepost.sistema`, ligado ? "OFF" : "ON")
+            await interaction.update(montarEmbedAutoRepost(interaction))
+        }
+        if (interaction.customId === "config_mod_autorepost_horarios") {
+            const modal = new ModalBuilder()
+            .setTitle("Auto Repost • Horários")
+            .setCustomId(`modal_config_mod_autorepost_horarios`)
+
+            const text = new TextInputBuilder()
+            .setStyle(1)
+            .setCustomId("text1")
+            .setLabel(`Horários (HH:MM, separados por vírgula)`)
+            .setPlaceholder(`Ex: 09:00, 15:00, 21:00`)
+            .setMaxLength(100)
+            .setRequired(true)
+            .setValue(horariosAutoRepost().join(", "))
+
+            modal.addComponents(new ActionRowBuilder().addComponents(text))
+
+            await interaction.showModal(modal)
+        }
+        if (interaction.isModalSubmit() && interaction.customId === "modal_config_mod_autorepost_horarios") {
+            const texto = interaction.fields.getTextInputValue("text1")
+            const partes = String(texto || "").split(/[,\s;]+/).filter(Boolean)
+            const validos = []
+            const invalidos = []
+
+            for (const parte of partes) {
+                const normal = normalizarHorario(parte)
+                if (normal) {
+                    if (!validos.includes(normal)) validos.push(normal)
+                } else {
+                    invalidos.push(parte)
+                }
+            }
+
+            if (invalidos.length || validos.length === 0) {
+                return interaction.reply({ content: `${dbe.get("13")} | Horário inválido: ${invalidos.map(v => `\`${v}\``).join(", ") || "nenhum horário informado"}.\nUse o formato \`HH:MM\`, ex: \`09:00, 15:00, 21:00\`.`, ephemeral: true })
+            }
+
+            validos.sort()
+            dbc.set(`autorepost.horarios`, validos)
+
+            await interaction.update(montarEmbedAutoRepost(interaction))
+            await interaction.followUp({ content: `${dbe.get("6")} | Horários salvos: ${validos.map(h => `\`${h}\``).join(", ")}.`, ephemeral: true }).catch(() => {})
+        }
+        if (interaction.customId === "config_mod_autorepost_agora") {
+            await interaction.deferReply({ ephemeral: true })
+            const resultado = await testarAutoRepost(interaction.client).catch(() => null)
+            if (!resultado) {
+                return interaction.editReply({ content: `${dbe.get("13")} | Não consegui repostar os painéis agora.` })
+            }
+            return interaction.editReply({ content: `${dbe.get("6")} | Repostagem concluída: **${resultado.enviados}** painel(is) reenviado(s)${resultado.falhas ? `, **${resultado.falhas}** falha(s)` : ""}.` })
         }
         if (interaction.customId === "config_mod_logs") {
             const embed = new EmbedBuilder()

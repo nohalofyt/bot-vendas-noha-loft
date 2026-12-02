@@ -159,5 +159,6 @@ async function updateEspecifico(interaction, painelId) {
 
 module.exports = {
     updateEspecifico,
-    sendMessage
+    sendMessage,
+    buildPainelOptions
 }

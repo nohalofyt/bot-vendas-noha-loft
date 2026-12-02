@@ -7,6 +7,7 @@ const dbc = new JsonDatabase({ databasePath: "./json/botconfig.json"})
 const Discord = require("discord.js")
 const db = new JsonDatabase({ databasePath: "./json/produtos.json"})
 const dbep = new JsonDatabase({ databasePath: "./json/emojisGlob.json"})
+const { verificarAutoRepost } = require("../../Functions/AutoRepost")
 module.exports = {
     name: "clientReady",
     once: true,
@@ -17,6 +18,7 @@ module.exports = {
             rodando = true
             try {
             // Hierarquia
+            try {
             if (dbc.get(`hierarquia.sistema`) === "ON") {
                 const cargosConfig = dbc.get(`hierarquia.cargos`) || [];
                 if (!Array.isArray(cargosConfig) || cargosConfig.length === 0) return;
@@ -65,6 +67,16 @@ module.exports = {
             }
             } catch (error) {
                 console.error("[hierarquia] Erro no loop de cargos:", error)
+            }
+
+            // Auto Repost
+            try {
+                await verificarAutoRepost(client)
+            } catch (error) {
+                console.error("[autorepost] Erro no loop de repostagem:", error)
+            }
+            } catch (error) {
+                console.error("[intervals] Erro no loop principal:", error)
             } finally {
                 rodando = false
             }

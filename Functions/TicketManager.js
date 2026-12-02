@@ -256,13 +256,23 @@ async function createTicketChannel(interaction, panel, botao, respostas) {
     const categoria = botao.categoria && guild.channels.cache.get(botao.categoria)
     const parent = categoria && categoria.type === ChannelType.GuildCategory ? categoria.id : undefined
 
-    const channel = await guild.channels.create({
+    const criar = (parentId) => guild.channels.create({
         name: nomeCanal,
         type: ChannelType.GuildText,
-        parent,
+        parent: parentId,
         permissionOverwrites: overwrites,
         reason: `Ticket aberto por ${interaction.user.tag} (${interaction.user.id})`,
     })
+
+    let channel
+    try {
+        channel = await criar(parent)
+    } catch (erro) {
+        // Categoria cheia (limite de 50 canais) ou inválida: cria fora da categoria.
+        if (!parent) throw erro
+        console.error("[ticket] falha ao criar na categoria, tentando sem categoria:", erro?.message)
+        channel = await criar(undefined)
+    }
 
     const container = buildTicketContainer(panel, botao, respostas, interaction.user, channel.id, null)
     await channel.send({

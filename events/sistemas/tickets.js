@@ -68,7 +68,7 @@ module.exports = {
                 const row = new ActionRowBuilder().addComponents(
                     new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel("Ir para o ticket").setURL(`https://discord.com/channels/${interaction.guild.id}/${resultado.channel.id}`),
                 )
-                return interaction.editReply({ content: `${dbe.get("13")} | Você já possui um ticket aberto neste botão.`, components: [row] })
+                return interaction.editReply({ content: `${dbe.get("13")} | Você já tem um ticket aberto. Feche o atual antes de abrir outro.`, components: [row] })
             }
             const row = new ActionRowBuilder().addComponents(
                 new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel("Ir para o ticket").setURL(`https://discord.com/channels/${interaction.guild.id}/${resultado.channel.id}`),
@@ -95,7 +95,7 @@ module.exports = {
                 const row = new ActionRowBuilder().addComponents(
                     new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel("Ir para o ticket").setURL(`https://discord.com/channels/${interaction.guild.id}/${resultado.channel.id}`),
                 )
-                return interaction.editReply({ content: `${dbe.get("13")} | Você já possui um ticket aberto neste botão.`, components: [row] })
+                return interaction.editReply({ content: `${dbe.get("13")} | Você já tem um ticket aberto. Feche o atual antes de abrir outro.`, components: [row] })
             }
             const row = new ActionRowBuilder().addComponents(
                 new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel("Ir para o ticket").setURL(`https://discord.com/channels/${interaction.guild.id}/${resultado.channel.id}`),

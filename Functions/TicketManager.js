@@ -22,6 +22,30 @@ function gerarId() {
     return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
 }
 
+/**
+ * Converte o nome configurado do canal em algo válido para o Discord.
+ * Aceita letras "estilizadas" (𝗗𝗨𝗩𝗜𝗗𝗔𝗦, áéí etc.) porque o NFKD as converte em ASCII.
+ * Se sobrar só traço (nome com apenas emojis/símbolos), usa o fallback.
+ */
+function limparNomeCanal(valor, fallback) {
+    const sanitizar = (texto, limite) => String(texto || "")
+        .normalize("NFKD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9-]+/g, "-")
+        .replace(/-+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, limite)
+
+    const principal = sanitizar(valor, 90)
+    if (/[a-z0-9]/.test(principal)) return principal
+
+    const reserva = sanitizar(fallback, 80)
+    if (/[a-z0-9]/.test(reserva)) return `ticket-${reserva}`
+
+    return `ticket-${Date.now().toString(36).slice(-4)}`
+}
+
 function parseColor(cor) {
     if (!cor) return null
     const limpo = `${cor}`.replace("#", "").trim()
@@ -195,21 +219,17 @@ async function createTicketChannel(interaction, panel, botao, respostas) {
     const guild = interaction.guild
 
     const abertos = dbt.get(`abertos`) || {}
-    const existente = Object.entries(abertos).find(([, t]) => t.userId === interaction.user.id && t.panelId === panel.id && t.botaoId === botao.id && t.status === "aberto")
-    if (existente) {
-        const canalExistente = guild.channels.cache.get(existente[0])
+    // Limite: 1 ticket aberto por usuário (independente do painel/botão).
+    for (const [canalId, t] of Object.entries(abertos)) {
+        if (t.userId !== interaction.user.id || t.status !== "aberto") continue
+        const canalExistente = guild.channels.cache.get(canalId) || await guild.channels.fetch(canalId).catch(() => null)
         if (canalExistente) return { erro: "ja_aberto", channel: canalExistente }
-        delete abertos[existente[0]]
-        dbt.set(`abertos`, abertos)
+        delete abertos[canalId]
     }
+    dbt.set(`abertos`, abertos)
 
-    const nomeCanal = (botao.nomeCanal || "ticket-{user}")
-        .replace(/{user}/g, interaction.user.username)
-        .toLowerCase()
-        .normalize("NFD").replace(/[̀-ͯ]/g, "")
-        .replace(/[^a-z0-9-]/g, "-")
-        .replace(/-+/g, "-")
-        .slice(0, 90) || `ticket-${interaction.user.id}`
+    const modeloNome = String(botao.nomeCanal || "ticket-{user}").replace(/{user}/g, interaction.user.username)
+    const nomeCanal = limparNomeCanal(modeloNome, interaction.user.username)
 
     const overwrites = [
         { id: guild.roles.everyone.id, deny: [PermissionFlagsBits.ViewChannel] },
@@ -327,6 +347,7 @@ async function closeTicket(channel, closedBy, guild, motivo) {
 module.exports = {
     dbt,
     gerarId,
+    limparNomeCanal,
     parseColor,
     validarEmoji,
     getPainel,

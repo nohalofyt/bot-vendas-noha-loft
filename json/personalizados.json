@@ -1,0 +1,22 @@
+{
+  "modo": "embed",
+  "painel_button": {
+    "titulo": "{nome}",
+    "msg": "{desc}\n\n**Valor:**\n`R${valor}`\n**Disponível:**\n`{estoque}`",
+    "button": {
+      "text": "Adquirir",
+      "style": 2,
+      "emoji": "<:nl_shopping_bags:1577490777326751754>"
+    }
+  },
+  "painel_select": {
+    "titulo": "{nome}",
+    "msg": "{desc}",
+    "select": {
+      "text": "{nome}",
+      "desc": "Valor: R${valor} | Disponível: {estoque}",
+      "emoji": "<:nl_package:1577490763107926066>",
+      "place": "Selecione um produto."
+    }
+  }
+}

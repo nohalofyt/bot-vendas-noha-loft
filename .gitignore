@@ -1,0 +1,9 @@
+node_modules/
+.git/
+config.json
+*.zip
+*.bak
+*.p12
+.update-version
+*.log
+.cache/

@@ -54,8 +54,14 @@ module.exports = {
                 }
             });
     
+            // Produtos que são "grupos" de variações não entram na lista
+            const paisComVariacoes = new Set(
+                pds.filter(produto => produto.variacaoDe).map(produto => produto.variacaoDe)
+            )
+
             // Filtra os produtos com base no nome e no valor da interação
             const filtered = pds
+                .filter(produto => !paisComVariacoes.has(produto.nome))
                 .filter(produto => produto.nome.toLowerCase().includes(value))
                 .slice(0, 25); // Limite de 25 produtos para evitar sobrecarga
     
@@ -110,6 +116,10 @@ module.exports = {
         
         if (!pd) {
             return interaction.editReply({ ephemeral: true, content: `${dbe.get(`13`)} | Nenhum produto encontrado!` });
+        }
+
+        if (produtoss.some(item => item && item.variacaoDe === pd.nome)) {
+            return interaction.editReply({ ephemeral: true, content: `${dbe.get(`13`)} | **${pd.nome}** é um produto com variações. Escolha a variação desejada (ex: **${pd.nome} • 1 mês**).` });
         }
         
         let estoque = pd.estoque || [];

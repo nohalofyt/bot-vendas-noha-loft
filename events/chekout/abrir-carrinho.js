@@ -10,6 +10,29 @@ const dbep = new JsonDatabase({ databasePath: "./json/emojisGlob.json"})
 const { updateEspecifico, sendMessage } = require("../../Functions/UpdateMessageBuy")
 const Pagamentos = require("../../Functions/Pagamentos")
 const { estoqueInfinito, estoqueLabel } = require("../../Functions/Estoque")
+
+async function mostrarVariacoes(interaction, painelId, pd, produto) {
+    const variacoes = (pd.produtos || []).filter(item => item && item.variacaoDe === produto.nome)
+
+    const select = new StringSelectMenuBuilder()
+        .setCustomId(painelId)
+        .setPlaceholder(`Escolha a variação de ${produto.nome}`.slice(0, 150))
+
+    for (const variacao of variacoes.slice(0, 25)) {
+        select.addOptions({
+            label: String(variacao.variacaoNome || variacao.nome).slice(0, 100),
+            description: `R$${Number(variacao.preco || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} | Estoque: ${estoqueLabel(variacao)}`.slice(0, 100),
+            value: variacao.nome,
+        })
+    }
+
+    return interaction.reply({
+        content: `Selecione a variação do produto **${produto.nome}**:`,
+        components: [new ActionRowBuilder().addComponents(select)],
+        flags: MessageFlags.Ephemeral,
+    })
+}
+
 module.exports = {
     name: "interactionCreate",
     run: async (interaction, client) => {
@@ -25,6 +48,9 @@ module.exports = {
                 const produto = pd?.produtos?.find(a => a.nome === value)
                 if (!produto) {
                     return interaction.reply({ content: `${dbe.get(`13`)} | Produto não encontrado! Fale com o suporte do servidor.`, flags: MessageFlags.Ephemeral})
+                }
+                if ((pd.produtos || []).some(item => item && item.variacaoDe === produto.nome)) {
+                    return mostrarVariacoes(interaction, customId, pd, produto)
                 }
                 const x = pd
                 const paumito = interaction.guild.channels.cache.get(dbc.get(`canais.vendas_privado`))
@@ -226,6 +252,9 @@ module.exports = {
                     const produto = pd?.produtos?.find(a => a.nome === nome)
                     if (!produto) {
                         return interaction.reply({ content: `${dbe.get(`13`)} | Produto não encontrado! Fale com o suporte do servidor.`, flags: MessageFlags.Ephemeral})
+                    }
+                    if ((pd.produtos || []).some(item => item && item.variacaoDe === produto.nome)) {
+                        return mostrarVariacoes(interaction, painelId, pd, produto)
                     }
                     const x = pd
                     const paumito = interaction.guild.channels.cache.get(dbc.get(`canais.vendas_privado`))

@@ -6,13 +6,27 @@ const dbp = new JsonDatabase({ databasePath: "./json/personalizados.json"})
 const db = new JsonDatabase({ databasePath: "./json/produtos.json"})
 const fs = require("fs")
 const Discord = require("discord.js")
-const { estoqueLabel } = require("./Estoque")
+const { estoqueLabel, resumoVariacoes } = require("./Estoque")
+
+function fmtPreco(valor) {
+    return Number(valor || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+}
+
+function textoPrecoResumo(resumo) {
+    if (!resumo) return null
+    if (resumo.precoMinimo === resumo.precoMaximo) return fmtPreco(resumo.precoMinimo)
+    return `${fmtPreco(resumo.precoMinimo)} ~ ${fmtPreco(resumo.precoMaximo)}`
+}
 
 function buildPainelOptions(interaction, x) {
     const modo = dbp.get(`modo`) || "embed"
-    const firstProduct = x.produtos[0]
-    const precoPrimeiro = Number(firstProduct.preco || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-    const estoquePrimeiro = estoqueLabel(firstProduct)
+    const produtos = Array.isArray(x.produtos) ? x.produtos : []
+    const visiveis = produtos.filter(p => p && !p.variacaoDe)
+    const listaVisivel = visiveis.length ? visiveis : produtos
+    const firstProduct = listaVisivel[0] || { nome: "", preco: 0, estoque: [] }
+    const resumoPrimeiro = resumoVariacoes(produtos, firstProduct)
+    const precoPrimeiro = textoPrecoResumo(resumoPrimeiro) || fmtPreco(firstProduct.preco)
+    const estoquePrimeiro = resumoPrimeiro ? resumoPrimeiro.estoqueLabel : estoqueLabel(firstProduct)
 
     const button = new ButtonBuilder()
         .setStyle(db.get(`${x.id}.button.style`) || dbp.get(`painel_button.button.style`) || 2)
@@ -28,9 +42,10 @@ function buildPainelOptions(interaction, x) {
         .setCustomId(x.id)
         .setPlaceholder((dbp.get(`painel_select.select.place`) || "Selecione um produto.").slice(0, 150))
 
-    for (const c of x.produtos.slice(0, 25)) {
-        const precoFmt = Number(c.preco || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-        const estoqueLen = estoqueLabel(c)
+    for (const c of listaVisivel.slice(0, 25)) {
+        const resumo = resumoVariacoes(produtos, c)
+        const precoFmt = textoPrecoResumo(resumo) || fmtPreco(c.preco)
+        const estoqueLen = resumo ? resumo.estoqueLabel : estoqueLabel(c)
         let itemTitulo = String(dbp.get(`painel_select.select.text`) || "{nome}")
             .replace("{nome}", c.nome || "")
             .replace("{valor}", precoFmt)
@@ -40,6 +55,7 @@ function buildPainelOptions(interaction, x) {
             .replace("{desc}", c.desc || "")
             .replace("{valor}", precoFmt)
             .replace("{estoque}", estoqueLen)
+        if (resumo) itemDesc += ` | ${resumo.quantidade} variações`
         const option = {
             label: (itemTitulo || c.nome || "Produto").slice(0, 100),
             description: (itemDesc || "Sem descrição").slice(0, 100),
@@ -50,7 +66,7 @@ function buildPainelOptions(interaction, x) {
     }
 
     const row = new ActionRowBuilder().addComponents(
-        x.produtos.length === 1 ? button : actionrowselect
+        (listaVisivel.length === 1 && !resumoPrimeiro) ? button : actionrowselect
     )
 
     if (modo === "embed") {
@@ -68,7 +84,7 @@ function buildPainelOptions(interaction, x) {
             .replace("{estoque}", estoquePrimeiro)
             .replace("{desc}", x.desc || "")
 
-        if (x.produtos.length > 1) {
+        if (listaVisivel.length > 1) {
             titulo = String(dbp.get(`painel_select.titulo`) || "{nome}")
                 .replace("{nome}", x.titulo || "")
             desc = String(dbp.get(`painel_select.msg`) || "{desc}")
@@ -104,7 +120,7 @@ function buildPainelOptions(interaction, x) {
         .replace("{estoque}", estoquePrimeiro)
         .replace("{desc}", x.desc || "")
 
-    if (x.produtos.length > 1) {
+    if (listaVisivel.length > 1) {
         desc = String(dbp.get(`painel_select.msg`) || "{desc}")
             .replace("{nome}", x.titulo || "")
             .replace("{desc}", x.desc || "")

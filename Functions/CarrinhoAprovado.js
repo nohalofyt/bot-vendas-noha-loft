@@ -16,6 +16,7 @@ const fs = require("fs")
 const { updateEspecifico } = require("./UpdateMessageBuy")
 const Pagamentos = require("./Pagamentos")
 const { estoqueInfinito } = require("./Estoque")
+const { acharCupomGlobal, acharCupomProduto, incrementarUsoNoObjeto, registrarUsoGlobal } = require("./Cupons")
 
 async function deleteMessages(interaction) {
     while (true) {
@@ -239,6 +240,22 @@ async function enviarProduto(interaction, doc, banco, metodo) {
         : produto.estoque.splice(0, nmrentregas)
     const total = produtos.reduce((acc, item) => acc + String(item).length, 0)
     db.set(`${painel}`, pd)
+
+    // Registra o uso do cupom (validade / limite por pessoa)
+    if (carrinho.cupom && carrinho.cupom !== "nenhum" && !dc.get(`${canalId}.cupomContado`)) {
+        const userCupomId = String(carrinho.user || dc.get(`${canalId}.user`) || "")
+        const cupomGlobalUsado = acharCupomGlobal(carrinho.cupom)
+        if (cupomGlobalUsado) {
+            registrarUsoGlobal(cupomGlobalUsado, userCupomId)
+        } else {
+            const cupomProdutoUsado = acharCupomProduto(produto, carrinho.cupom)
+            if (cupomProdutoUsado) {
+                incrementarUsoNoObjeto(cupomProdutoUsado, userCupomId)
+                db.set(`${painel}`, pd)
+            }
+        }
+        dc.set(`${canalId}.cupomContado`, true)
+    }
 
     const faltando = estoqueInfinito(produto) ? 0 : Math.max(0, nmrentregas - produtos.length)
     for (let i = 0; i < faltando; i++) {

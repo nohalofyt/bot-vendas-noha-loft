@@ -12,7 +12,108 @@ const dbep = new JsonDatabase({ databasePath: "./json/emojisGlob.json" })
 const cfg = new JsonDatabase({ databasePath: "./json/configGlob.json" })
 const { updateEspecifico, sendMessage } = require("../../Functions/UpdateMessageBuy")
 const { gerarGraficoVendas, resumirSerie } = require("../../Functions/GraficoVendas")
-const { estoqueInfinito, estoqueLabel } = require("../../Functions/Estoque")
+const { estoqueInfinito, estoqueLabel, resumoVariacoes } = require("../../Functions/Estoque")
+const { acharCupomGlobal, acharCupomProduto, chaveCupomGlobal, validadeEmDias, textoValidade, textoLimite, normalizarNome } = require("../../Functions/Cupons")
+
+function montarTelaCuponsGlobais(interaction) {
+    const total = dbcp.all().length
+    const embed = new EmbedBuilder()
+        .setAuthor({ name: `Configurando Cupons`, iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
+        .setColor(dbc.get("color"))
+        .setDescription(`<:nl_wave:1577490782947123200> Olá ${interaction.user}.\n- Configure os cupons globais dos seus produtos!`)
+        .setFields(
+            { name: `Quantidade de cupons:`, value: `${total} cupom(ns) registrados.`, inline: false }
+        )
+
+    const row = new ActionRowBuilder()
+        .addComponents(
+            new ButtonBuilder()
+                .setStyle(1)
+                .setCustomId("config_cupom_adicionar")
+                .setLabel("Adicionar")
+                .setEmoji(dbep.get("20")),
+            new ButtonBuilder()
+                .setStyle(2)
+                .setCustomId("config_cupom_configurar")
+                .setLabel("Configurar Cupons")
+                .setEmoji(dbep.get("10")),
+            new ButtonBuilder()
+                .setStyle(2)
+                .setCustomId("config_cupom_avancado")
+                .setLabel("Validade & Limite")
+                .setEmoji(dbep.get("34"))
+        )
+    const row2 = new ActionRowBuilder()
+        .addComponents(
+            new ButtonBuilder()
+                .setStyle(4)
+                .setCustomId("config_cupom_limpar")
+                .setLabel("Limpar Cupons")
+                .setEmoji(dbep.get("23")),
+            new ButtonBuilder()
+                .setStyle(2)
+                .setCustomId("config_produtos_voltar")
+                .setLabel("Voltar")
+                .setEmoji(dbep.get("29"))
+        )
+    return { embeds: [embed], components: [row, row2] }
+}
+
+function montarTelaCuponsProduto(interaction, id, pd) {    let cuponss = ""
+    const lista = Array.isArray(pd.cupons) ? pd.cupons : []
+    lista.forEach(entry => {
+        cuponss += `- **Nome:** \`${entry.nome}\`. **Desconto:** \`${entry.porcentagem}%\`. **Valor Máximo:** \`${entry.valormax ? `R$${Number(entry.valormax).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : "Não Definido"}\`. **Valor Mínimo:** \`${entry.valormin ? `R$${Number(entry.valormin).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : "Não Definido"}\`. **Validade:** \`${textoValidade(entry)}\`. **Limite:** \`${textoLimite(entry)}\`. **Cargo:** ${entry.cargo ? `<@&${entry.cargo}>` : `Não Definido`} \n`
+    })
+
+    const embed = new EmbedBuilder()
+        .setAuthor({ name: "Configurando Produto", iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
+        .setColor(dbc.get("color"))
+        .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Crie, configure ou remova cupons do painel **${pd.id || id}**!`)
+        .addFields(
+            { name: `Cupons Atuais:`, value: `${cuponss || "Nenhum cupom criado!"}`, inline: true },
+        )
+        .setThumbnail(interaction.guild.iconURL({ dynamic: true }))
+        .setTimestamp()
+
+    const row = new ActionRowBuilder()
+        .addComponents(
+            new ButtonBuilder()
+                .setStyle(2)
+                .setCustomId(`${id}_configpd_cupom_criar`)
+                .setLabel(`Criar Cupom`)
+                .setEmoji(dbep.get("14")),
+            new ButtonBuilder()
+                .setStyle(1)
+                .setCustomId(`${id}_configpd_cupom_editar`)
+                .setLabel(`Editar Cupom`)
+                .setEmoji(dbep.get("1")),
+            new ButtonBuilder()
+                .setStyle(4)
+                .setCustomId(`${id}_configpd_cupom_remover`)
+                .setLabel(`Remover Cupom`)
+                .setEmoji(dbep.get("21")),
+            new ButtonBuilder()
+                .setStyle(2)
+                .setCustomId(`${id}_configpd_cupom_avancado`)
+                .setLabel(`Validade & Limite`)
+                .setEmoji(dbep.get("34")),
+        )
+    const row2 = new ActionRowBuilder()
+        .addComponents(
+            new ButtonBuilder()
+                .setCustomId(`${id}_configpd_cupom_limpar`)
+                .setStyle(4)
+                .setLabel(`Limpar Cupons`)
+                .setEmoji(dbep.get("23")),
+            new ButtonBuilder()
+                .setStyle(1)
+                .setCustomId(`${id}_configpd`)
+                .setLabel(`Voltar`)
+                .setEmoji(dbep.get("29"))
+        )
+
+    return { embeds: [embed], components: [row, row2] }
+}
 
 function montarTelaEstoqueInfinito(interaction, id, nome) {
     const pd = db.get(`${id}`) || {}
@@ -52,6 +153,82 @@ function montarTelaEstoqueInfinito(interaction, id, nome) {
     return { embeds: [embed], components: [row] }
 }
 
+function montarTelaProdutos(interaction, id, pd) {
+    let produto = ""
+    const produtos = Array.isArray(pd.produtos) ? pd.produtos : []
+
+    produtos.slice(0, 10).forEach(entry => {
+        const variacao = entry.variacaoDe ? ` _(variação de ${entry.variacaoDe})_` : ""
+        const resumo = resumoVariacoes(produtos, entry)
+        const estoque = resumo ? `${resumo.estoqueLabel} em ${resumo.quantidade} variação(ões)` : estoqueLabel(entry)
+        const preco = resumo && resumo.precoMinimo !== resumo.precoMaximo
+            ? `R$${Number(resumo.precoMinimo).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ~ R$${Number(resumo.precoMaximo).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+            : `R$${Number(entry.preco).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+        produto += `> **Nome:** \`${entry.nome}\`${variacao}. **Estoque:** \`${estoque}\`. **Valor:** \`${preco}\`\n`
+    })
+
+    const embed = new EmbedBuilder()
+        .setAuthor({ name: "Configurando Produto", iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
+        .setColor(dbc.get("color"))
+        .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Configure e personalize o painel **${id}**`)
+        .addFields(
+            {
+                name: `Detalhes dos Produtos:`,
+                value: `${produto || "Nenhum Produto Criado."}`,
+                inline: true
+            },
+        )
+        .setThumbnail(interaction.guild.iconURL({ dynamic: true }))
+        .setTimestamp()
+
+    const actionrowselect = new StringSelectMenuBuilder()
+        .setCustomId('select_produtos')
+        .setPlaceholder(`Selecione um produto! (Total ${produtos.length})`)
+
+    if (produtos.length <= 0) {
+        actionrowselect.addOptions({ label: `Não tem produtos, crie um!`, value: `nenhum_produto` })
+    }
+    produtos.forEach(entry => {
+        const resumo = resumoVariacoes(produtos, entry)
+        const descEstoque = resumo ? `${resumo.estoqueLabel} em ${resumo.quantidade} variação(ões)` : `Estoque: ${estoqueLabel(entry)}`
+        const descPreco = resumo && resumo.precoMinimo !== resumo.precoMaximo
+            ? `R$${Number(resumo.precoMinimo).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ~ R$${Number(resumo.precoMaximo).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+            : `R$${Number(entry.preco).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+        actionrowselect.addOptions({
+            label: `Nome: ${entry.nome}`.slice(0, 100),
+            description: `Valor: ${descPreco}, ${descEstoque}${entry.variacaoDe ? ` • Variação de ${entry.variacaoDe}` : ""}`.slice(0, 100),
+            emoji: dbep.get(`35`),
+            value: `${id}_${entry.nome}`
+        })
+    })
+
+    const select = new ActionRowBuilder().addComponents(actionrowselect)
+    const row = new ActionRowBuilder()
+        .addComponents(
+            new ButtonBuilder()
+                .setStyle(2)
+                .setCustomId(`${id}_configpd_pd_add`)
+                .setLabel(`Adicionar Produto`)
+                .setEmoji(dbep.get(`20`)),
+            new ButtonBuilder()
+                .setStyle(2)
+                .setCustomId(`${id}_configpd_pd_sub`)
+                .setLabel(`Remover Produto`)
+                .setEmoji(dbep.get(`21`)),
+            new ButtonBuilder()
+                .setStyle(2)
+                .setCustomId(`${id}_configpd_pd_variacao`)
+                .setLabel(`Adicionar Variação`)
+                .setEmoji(dbep.get(`23`)),
+            new ButtonBuilder()
+                .setStyle(1)
+                .setCustomId(`${id}_configpd`)
+                .setLabel(`Voltar`)
+                .setEmoji(dbep.get(`29`))
+        )
+
+    return { embeds: [embed], components: [select, row] }
+}
 
 module.exports = {
     name: "interactionCreate",
@@ -78,7 +255,12 @@ module.exports = {
                         .setStyle(2)
                         .setCustomId("config_cupom_configurar")
                         .setLabel("Configurar Cupons")
-                        .setEmoji(dbep.get("10"))
+                        .setEmoji(dbep.get("10")),
+                    new ButtonBuilder()
+                        .setStyle(2)
+                        .setCustomId("config_cupom_avancado")
+                        .setLabel("Validade & Limite")
+                        .setEmoji(dbep.get("34"))
                 )
             const row2 = new ActionRowBuilder()
                 .addComponents(
@@ -128,9 +310,9 @@ module.exports = {
             let cuponsNaoEncontrados = [];
 
             cuponsSelecionados.forEach(cupomNome => {
-                const cupom = dbcp.get(cupomNome);
-                if (cupom) {
-                    dbcp.delete(cupomNome);
+                const chave = chaveCupomGlobal(cupomNome);
+                if (chave) {
+                    dbcp.delete(chave);
                 } else {
                     cuponsNaoEncontrados.push(cupomNome);
                 }
@@ -158,7 +340,12 @@ module.exports = {
                             .setStyle(2)
                             .setCustomId("config_cupom_configurar")
                             .setLabel("Configurar Cupons")
-                            .setEmoji(dbep.get("10"))
+                            .setEmoji(dbep.get("10")),
+                        new ButtonBuilder()
+                            .setStyle(2)
+                            .setCustomId("config_cupom_avancado")
+                            .setLabel("Validade & Limite")
+                            .setEmoji(dbep.get("34"))
                     )
                 const row2 = new ActionRowBuilder()
                     .addComponents(
@@ -179,6 +366,85 @@ module.exports = {
         }
 
 
+
+        if (interaction.customId === "config_cupom_avancado") {
+            const cupons = await dbcp.all();
+            if (cupons.length === 0) {
+                return interaction.reply({ content: `${dbe.get("13")} | Nenhum cupom registrado!`, ephemeral: true });
+            }
+
+            const select = new StringSelectMenuBuilder()
+                .setCustomId("select_config_cupom_avancado")
+                .setPlaceholder("Selecione o cupom para configurar validade/limite.")
+                .setMaxValues(1);
+
+            const opcoes = cupons.slice(0, 25).map((entry) => {
+                const cupom = entry.data || {};
+                const partes = [`${cupom.desconto}%`];
+                const validade = Number(cupom.validade || 0);
+                if (validade > 0) {
+                    partes.push(Date.now() > validade ? "expirado" : `expira <t:${Math.floor(validade / 1000)}:R>`);
+                }
+                if (Number(cupom.maxUsos || 0) > 0) {
+                    partes.push(`${cupom.maxUsos}x por pessoa`);
+                }
+                return {
+                    label: `${cupom.nome || entry.ID}`.slice(0, 100),
+                    description: partes.join(" • ").slice(0, 100),
+                    value: `${cupom.nome || entry.ID}`,
+                };
+            });
+            select.addOptions(opcoes);
+
+            const rowvol = new ActionRowBuilder()
+                .addComponents(
+                    new ButtonBuilder()
+                        .setStyle(1)
+                        .setCustomId("config_cupom")
+                        .setLabel("Voltar")
+                        .setEmoji(dbep.get("29"))
+                );
+
+            await interaction.update({ embeds: [], components: [new ActionRowBuilder().addComponents(select), rowvol] });
+        }
+
+        if (interaction.isStringSelectMenu() && interaction.customId === "select_config_cupom_avancado") {
+            const cupom = acharCupomGlobal(interaction.values[0]);
+            if (!cupom) {
+                return interaction.reply({ content: `${dbe.get("13")} | Cupom não encontrado!`, ephemeral: true });
+            }
+
+            const validade = Number(cupom.validade || 0);
+            const diasRestantes = validade > 0 ? String(Math.max(1, Math.ceil((validade - Date.now()) / (24 * 60 * 60 * 1000)))) : "";
+            const maxUsos = Number(cupom.maxUsos || 0) > 0 ? String(cupom.maxUsos) : "";
+
+            const modal = new ModalBuilder()
+                .setCustomId(`${cupom.nome}_modal_config_cupom_avancado`)
+                .setTitle("Cupom • Validade & Limite");
+
+            const text1 = new TextInputBuilder()
+                .setCustomId("text1")
+                .setLabel("Validade em dias (vazio = sem validade)")
+                .setPlaceholder("Ex: 7")
+                .setStyle(1)
+                .setRequired(false)
+                .setMaxLength(6)
+                .setValue(diasRestantes);
+
+            const text2 = new TextInputBuilder()
+                .setCustomId("text2")
+                .setLabel("Máximo de usos por pessoa (vazio = ilimitado)")
+                .setPlaceholder("Ex: 1")
+                .setStyle(1)
+                .setRequired(false)
+                .setMaxLength(6)
+                .setValue(maxUsos);
+
+            modal.addComponents(new ActionRowBuilder().addComponents(text1));
+            modal.addComponents(new ActionRowBuilder().addComponents(text2));
+
+            return interaction.showModal(modal);
+        }
 
         if (interaction.customId === "config_cupom_configurar") {
 
@@ -216,10 +482,10 @@ module.exports = {
 
         if (interaction.isStringSelectMenu() && interaction.customId === "select_config_cupom_configurar") {
             const cupomNome = interaction.values[0];
-            const cupom = dbcp.get(cupomNome) || [];
+            const cupom = acharCupomGlobal(cupomNome) || {};
 
             const modal = new ModalBuilder()
-                .setCustomId(`${cupomNome}_modaledit`)
+                .setCustomId(`${cupom.nome || cupomNome}_modaledit`)
                 .setTitle("Editando Cupom");
 
                 const text1 = new TextInputBuilder()
@@ -272,29 +538,44 @@ module.exports = {
         }
 
         if (interaction.isModalSubmit() && interaction.customId.endsWith('_modaledit')) {
-            const nome = interaction.fields.getTextInputValue("text1")
-            const idCargo = interaction.fields.getTextInputValue("text2")
-            const porcentagem = interaction.fields.getTextInputValue("text3")
-            const valormax = interaction.fields.getTextInputValue("text4")
-            const valormin = interaction.fields.getTextInputValue("text5")
-            const cargo = interaction.guild.roles.cache.get(idCargo)
+            const nome = String(interaction.fields.getTextInputValue("text1") || "").trim()
+            const idCargo = String(interaction.fields.getTextInputValue("text2") || "").trim()
+            const porcentagem = String(interaction.fields.getTextInputValue("text3") || "").trim()
+            const valormax = String(interaction.fields.getTextInputValue("text4") || "").trim()
+            const valormin = String(interaction.fields.getTextInputValue("text5") || "").trim()
+            const cargo = idCargo ? interaction.guild.roles.cache.get(idCargo) : null
+            const idAntigo = interaction.customId.slice(0, -"_modaledit".length)
+            const anterior = acharCupomGlobal(idAntigo) || {}
+            const chaveAntiga = chaveCupomGlobal(idAntigo) || idAntigo
 
-            if (dbcp.get(`${nome}`)) {
+            if (!nome) {
+                return interaction.reply({ content: `${dbe.get("13")} | Informe o nome do cupom!`, ephemeral: true })
+            }
+
+            if (normalizarNome(nome) !== normalizarNome(anterior.nome) && dbcp.get(`${nome}`)) {
                 return interaction.reply({ content: `${dbe.get("13")} | Cupom já existente!`, ephemeral: true });
             }
 
-            if (!cargo) {
-                return interaction.reply({ content: `${dbe.get(`13`)} | Insira um cargo valido`, ephemeral: true })
+            if (idCargo && !cargo) {
+                return interaction.reply({ content: `${dbe.get(`13`)} | Cargo inválido! Deixe em branco para um cupom livre.`, ephemeral: true })
             }
 
-            if (isNaN(porcentagem)) return interaction.reply({ content: `${dbe.get(`13`)} | Porcentagem inválida!`, ephemeral: true })
-            if (isNaN(valormax)) return interaction.reply({ content: `${dbe.get(`13`)} | Valor máximo inválido!`, ephemeral: true })
-            if (isNaN(valormin)) return interaction.reply({ content: `${dbe.get(`13`)} | Valor Mínimo inválido!`, ephemeral: true })
-            if (porcentagem > 99) return interaction.reply({ content: `${dbe.get(`13`)} | A porcentagem só pode ir até em **99%**!`, ephemeral: true })
+            if (porcentagem === "" || isNaN(porcentagem)) return interaction.reply({ content: `${dbe.get(`13`)} | Porcentagem inválida!`, ephemeral: true })
+            if (valormax !== "" && isNaN(valormax)) return interaction.reply({ content: `${dbe.get(`13`)} | Valor máximo inválido!`, ephemeral: true })
+            if (valormin !== "" && isNaN(valormin)) return interaction.reply({ content: `${dbe.get(`13`)} | Valor Mínimo inválido!`, ephemeral: true })
+            if (Number(porcentagem) > 99) return interaction.reply({ content: `${dbe.get(`13`)} | A porcentagem só pode ir até em **99%**!`, ephemeral: true })
 
-            let id = interaction.customId.split("_")[0];
-            dbcp.delete(id)   
-            dbcp.set(`${nome}`, { desconto: porcentagem, nome: nome, cargo: idCargo, valormax: valormax, valormin: valormin, });
+            dbcp.delete(chaveAntiga)
+            dbcp.set(`${nome}`, {
+                desconto: porcentagem,
+                nome: nome,
+                cargo: idCargo || null,
+                valormax: valormax || 0,
+                valormin: valormin || 0,
+                validade: Number(anterior.validade || 0),
+                maxUsos: Number(anterior.maxUsos || 0),
+                usos: anterior.usos || {},
+            });
 
             const embed = new EmbedBuilder()
                 .setAuthor({ name: `Configurando Cupons`, iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
@@ -315,7 +596,12 @@ module.exports = {
                         .setStyle(2)
                         .setCustomId("config_cupom_configurar")
                         .setLabel("Configurar Cupons")
-                        .setEmoji(dbep.get("10"))
+                        .setEmoji(dbep.get("10")),
+                    new ButtonBuilder()
+                        .setStyle(2)
+                        .setCustomId("config_cupom_avancado")
+                        .setLabel("Validade & Limite")
+                        .setEmoji(dbep.get("34"))
                 )
             const row2 = new ActionRowBuilder()
                 .addComponents(
@@ -332,6 +618,45 @@ module.exports = {
                 )
             await interaction.update({ embeds: [embed], components: [row, row2] })
             await interaction.followUp({ content: `${dbe.get("6")} | Cupom editado com sucesso!`, ephemeral: true });
+        }
+
+        if (interaction.isModalSubmit() && interaction.customId.endsWith("_modal_config_cupom_avancado")) {
+            const nomeCupom = interaction.customId.slice(0, -"_modal_config_cupom_avancado".length)
+            const cupom = acharCupomGlobal(nomeCupom)
+            if (!cupom) {
+                return interaction.reply({ content: `${dbe.get("13")} | Cupom não encontrado!`, ephemeral: true });
+            }
+
+            const diasTexto = String(interaction.fields.getTextInputValue("text1") || "").trim()
+            const usosTexto = String(interaction.fields.getTextInputValue("text2") || "").trim()
+
+            let expiracao = 0
+            if (diasTexto) {
+                const dias = Number(diasTexto.replace(",", "."))
+                if (!Number.isFinite(dias) || dias <= 0) {
+                    return interaction.reply({ content: `${dbe.get("13")} | Validade inválida! Informe um número de dias maior que zero.`, ephemeral: true });
+                }
+                expiracao = validadeEmDias(dias)
+            }
+
+            let maxUsos = 0
+            if (usosTexto) {
+                const usos = Number(usosTexto)
+                if (!Number.isInteger(usos) || usos <= 0) {
+                    return interaction.reply({ content: `${dbe.get("13")} | Limite inválido! Informe um número inteiro maior que zero.`, ephemeral: true });
+                }
+                maxUsos = usos
+            }
+
+            const chave = chaveCupomGlobal(cupom.nome) || String(cupom.nome)
+            const atual = dbcp.get(chave) || cupom
+            dbcp.set(chave, { ...atual, validade: expiracao, maxUsos, usos: atual.usos || {} })
+
+            await interaction.update(montarTelaCuponsGlobais(interaction))
+            return interaction.followUp({
+                content: `${dbe.get("6")} | Cupom **${cupom.nome}** atualizado: ${expiracao ? textoValidade({ validade: expiracao }) : "sem validade"}, ${maxUsos ? `${maxUsos}x por pessoa` : "usos ilimitados"}.`,
+                ephemeral: true
+            }).catch(() => {})
         }
 
 
@@ -388,29 +713,42 @@ module.exports = {
             return interaction.showModal(modal)
         }
         if (interaction.isModalSubmit() && interaction.customId === "modal_config_cupom_adicionar") {
-            const nome = interaction.fields.getTextInputValue("text1")
-            const idCargo = interaction.fields.getTextInputValue("text2")
-            const porcentagem = interaction.fields.getTextInputValue("text3")
-            const valormax = interaction.fields.getTextInputValue("text4")
-            const valormin = interaction.fields.getTextInputValue("text5")
-            const cargo = interaction.guild.roles.cache.get(idCargo)
+            const nome = String(interaction.fields.getTextInputValue("text1") || "").trim()
+            const idCargo = String(interaction.fields.getTextInputValue("text2") || "").trim()
+            const porcentagem = String(interaction.fields.getTextInputValue("text3") || "").trim()
+            const valormax = String(interaction.fields.getTextInputValue("text4") || "").trim()
+            const valormin = String(interaction.fields.getTextInputValue("text5") || "").trim()
+            const cargo = idCargo ? interaction.guild.roles.cache.get(idCargo) : null
+
+            if (!nome) {
+                return interaction.reply({ content: `${dbe.get("13")} | Informe o nome do cupom!`, ephemeral: true })
+            }
 
             if (dbcp.get(`${nome}`)) {
                 return interaction.reply({ content: `${dbe.get("13")} | Cupom já existente!`, ephemeral: true });
             }
 
-            if (!cargo) {
-                return interaction.reply({ content: `${dbe.get(`13`)} | Insira um cargo valido`, ephemeral: true })
+            if (idCargo && !cargo) {
+                return interaction.reply({ content: `${dbe.get(`13`)} | Cargo inválido! Deixe em branco para um cupom livre.`, ephemeral: true })
             }
 
-            if (isNaN(porcentagem)) return interaction.reply({ content: `${dbe.get(`13`)} | Porcentagem inválida!`, ephemeral: true })
-            if (isNaN(valormax)) return interaction.reply({ content: `${dbe.get(`13`)} | Valor máximo inválido!`, ephemeral: true })
-            if (isNaN(valormin)) return interaction.reply({ content: `${dbe.get(`13`)} | Valor Mínimo inválido!`, ephemeral: true })
-            if (porcentagem > 99) return interaction.reply({ content: `${dbe.get(`13`)} | A porcentagem só pode ir até em **99%**!`, ephemeral: true })
+            if (porcentagem === "" || isNaN(porcentagem)) return interaction.reply({ content: `${dbe.get(`13`)} | Porcentagem inválida!`, ephemeral: true })
+            if (valormax !== "" && isNaN(valormax)) return interaction.reply({ content: `${dbe.get(`13`)} | Valor máximo inválido!`, ephemeral: true })
+            if (valormin !== "" && isNaN(valormin)) return interaction.reply({ content: `${dbe.get(`13`)} | Valor Mínimo inválido!`, ephemeral: true })
+            if (Number(porcentagem) > 99) return interaction.reply({ content: `${dbe.get(`13`)} | A porcentagem só pode ir até em **99%**!`, ephemeral: true })
 
 
             // Se todas as condições forem atendidas, prossiga com a criação do cupom
-            dbcp.set(`${nome}`, { desconto: porcentagem, nome: nome, cargo: idCargo, valormax: valormax, valormin: valormin, });
+            dbcp.set(`${nome}`, {
+                desconto: porcentagem,
+                nome: nome,
+                cargo: idCargo || null,
+                valormax: valormax || 0,
+                valormin: valormin || 0,
+                validade: 0,
+                maxUsos: 0,
+                usos: {},
+            });
             const embed = new EmbedBuilder()
                 .setAuthor({ name: `Configurando Cupons`, iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
                 .setColor(dbc.get("color"))
@@ -430,7 +768,12 @@ module.exports = {
                         .setStyle(2)
                         .setCustomId("config_cupom_configurar")
                         .setLabel("Configurar Cupons")
-                        .setEmoji(dbep.get("10"))
+                        .setEmoji(dbep.get("10")),
+                    new ButtonBuilder()
+                        .setStyle(2)
+                        .setCustomId("config_cupom_avancado")
+                        .setLabel("Validade & Limite")
+                        .setEmoji(dbep.get("34"))
                 )
             const row2 = new ActionRowBuilder()
                 .addComponents(
@@ -2184,7 +2527,7 @@ module.exports = {
                 const pd = await db.get(`${id}`)
                 let cuponss = ""
                 const a = pd.cupons || []
-                await a.map((entry, index) => { cuponss += `- **Nome:** \`${entry.nome}\`. **Desconto:** \`${entry.porcentagem}%\`. **Valor Máximo:** \`${entry.valormax ? `R$${Number(entry.valormax).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : "Não Definido"}\`. **Valor Mínimo:** \`${entry.valormin ? `R$${Number(entry.valormin).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : "Não Definido"}\`. **Cargo:** ${entry.cargo ? `<@&${entry.cargo}>` : `Não Definido`} \n`; });
+                await a.map((entry, index) => { cuponss += `- **Nome:** \`${entry.nome}\`. **Desconto:** \`${entry.porcentagem}%\`. **Valor Máximo:** \`${entry.valormax ? `R$${Number(entry.valormax).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : "Não Definido"}\`. **Valor Mínimo:** \`${entry.valormin ? `R$${Number(entry.valormin).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : "Não Definido"}\`. **Validade:** \`${textoValidade(entry)}\`. **Limite:** \`${textoLimite(entry)}\`. **Cargo:** ${entry.cargo ? `<@&${entry.cargo}>` : `Não Definido`} \n`; });
 
                 const embed = new EmbedBuilder()
                     .setAuthor({ name: "Configurando Produto", iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
@@ -2221,6 +2564,11 @@ module.exports = {
                             .setCustomId(`${pd.id}_configpd_cupom_remover`)
                             .setLabel(`Remover Cupom`)
                             .setEmoji(emjmenos),
+                        new ButtonBuilder()
+                            .setStyle(2)
+                            .setCustomId(`${pd.id}_configpd_cupom_avancado`)
+                            .setLabel(`Validade & Limite`)
+                            .setEmoji(dbep.get("34")),
                     )
                 const row2 = new ActionRowBuilder()
                     .addComponents(
@@ -2237,6 +2585,47 @@ module.exports = {
                     )
 
                 interaction.update({ embeds: [embed], components: [row, row2] })
+            }
+            if (customId.endsWith("_configpd_cupom_avancado")) {
+                const pd = db.get(`${id}`)
+                if (!pd) {
+                    interaction.reply({ content: `${dbe.get(`13`)} | Painel não encontrado.`, ephemeral: true })
+                    return
+                }
+
+                const lista = Array.isArray(pd.cupons) ? pd.cupons : []
+                if (lista.length === 0) {
+                    interaction.reply({ content: `${dbe.get(`13`)} | Nenhum cupom criado neste painel!`, ephemeral: true })
+                    return
+                }
+
+                const select = new StringSelectMenuBuilder()
+                    .setCustomId(`${id}_select_configpd_cupom_avancado`)
+                    .setPlaceholder("Selecione o cupom para configurar validade/limite.")
+                    .setMaxValues(1)
+
+                select.addOptions(lista.slice(0, 25).map(entry => {
+                    const partes = [`${entry.porcentagem}%`]
+                    const validade = Number(entry.validade || 0)
+                    if (validade > 0) partes.push(Date.now() > validade ? "expirado" : "com validade")
+                    if (Number(entry.maxUsos || 0) > 0) partes.push(`${entry.maxUsos}x por pessoa`)
+                    return {
+                        label: `${entry.nome}`.slice(0, 100),
+                        description: partes.join(" • ").slice(0, 100),
+                        value: `${entry.nome}`
+                    }
+                }))
+
+                const rowvol = new ActionRowBuilder()
+                    .addComponents(
+                        new ButtonBuilder()
+                            .setStyle(1)
+                            .setCustomId(`${id}_configpd_cupom`)
+                            .setLabel(`Voltar`)
+                            .setEmoji(dbep.get("29"))
+                    )
+
+                interaction.update({ embeds: [], components: [new ActionRowBuilder().addComponents(select), rowvol] })
             }
             if (customId.endsWith("_configpd_cupom_limpar")) {
                 if (!db.has(id)) {
@@ -2427,10 +2816,15 @@ module.exports = {
                     )
                 }
                 await pd.produtos.map(async (entry) => {
+                    const resumo = resumoVariacoes(pd.produtos, entry)
+                    const descEstoque = resumo ? `${resumo.estoqueLabel} em ${resumo.quantidade} variação(ões)` : `Estoque: ${estoqueLabel(entry)}`
+                    const descPreco = resumo && resumo.precoMinimo !== resumo.precoMaximo
+                        ? `R$${Number(resumo.precoMinimo).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ~ R$${Number(resumo.precoMaximo).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+                        : `R$${Number(entry.preco).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
                     actionrowselect.addOptions(
                         {
-                            label: `Nome: ${entry.nome}`,
-                            description: `Valor: R$${Number(entry.preco).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}, Estoque: ${estoqueLabel(entry)}`,
+                            label: `Nome: ${entry.nome}`.slice(0, 100),
+                            description: `Valor: ${descPreco}, ${descEstoque}${entry.variacaoDe ? ` • Variação de ${entry.variacaoDe}` : ""}`.slice(0, 100),
                             emoji: emjcai,
                             value: `${id}_${entry.nome}`
                         }
@@ -2454,6 +2848,11 @@ module.exports = {
                             .setCustomId(`${id}_configpd_pd_sub`)
                             .setLabel(`Remover Produto`)
                             .setEmoji(emjmenos),
+                        new ButtonBuilder()
+                            .setStyle(2)
+                            .setCustomId(`${id}_configpd_pd_variacao`)
+                            .setLabel(`Adicionar Variação`)
+                            .setEmoji(dbep.get(`23`)),
                         new ButtonBuilder()
                             .setStyle(1)
                             .setCustomId(`${id}_configpd`)
@@ -2494,6 +2893,49 @@ module.exports = {
                 modal.addComponents(new ActionRowBuilder().addComponents(text1))
                 modal.addComponents(new ActionRowBuilder().addComponents(text2))
                 modal.addComponents(new ActionRowBuilder().addComponents(text3))
+
+                return interaction.showModal(modal)
+            }
+            if (customId.endsWith("_configpd_pd_variacao")) {
+                if (!db.has(id)) {
+                    interaction.reply({ content: `${dbe.get(`13`)} | Painel não encontrado.`, ephemeral: true })
+                    return;
+                }
+                const modal = new ModalBuilder()
+                    .setCustomId(`${id}_modal_configpd_pd_variacao`)
+                    .setTitle("Criando Variação")
+
+                const text1 = new TextInputBuilder()
+                    .setCustomId("text1")
+                    .setLabel("Produto principal")
+                    .setPlaceholder("Nome exato do produto que vai ser o grupo.")
+                    .setStyle(1)
+                    .setMaxLength(50)
+
+                const text2 = new TextInputBuilder()
+                    .setCustomId("text2")
+                    .setLabel("Nome da variação")
+                    .setPlaceholder("Ex: 1 mês, 3 meses, Premium...")
+                    .setStyle(1)
+                    .setMaxLength(40)
+
+                const text3 = new TextInputBuilder()
+                    .setCustomId("text3")
+                    .setLabel("Preço da variação")
+                    .setPlaceholder("Ex: 19.90")
+                    .setStyle(1)
+
+                const text4 = new TextInputBuilder()
+                    .setCustomId("text4")
+                    .setLabel("Emoji (opcional)")
+                    .setPlaceholder("Emoji que representará a variação.")
+                    .setStyle(1)
+                    .setRequired(false)
+
+                modal.addComponents(new ActionRowBuilder().addComponents(text1))
+                modal.addComponents(new ActionRowBuilder().addComponents(text2))
+                modal.addComponents(new ActionRowBuilder().addComponents(text3))
+                modal.addComponents(new ActionRowBuilder().addComponents(text4))
 
                 return interaction.showModal(modal)
             }
@@ -3600,6 +4042,48 @@ module.exports = {
         if (interaction.isStringSelectMenu()) {
             const customId = interaction.customId;
 
+            if (customId.endsWith("_select_configpd_cupom_avancado")) {
+                const id = customId.split("_")[0]
+                const pd = db.get(`${id}`)
+                const cupom = (pd?.cupons || []).find(a => a.nome === interaction.values[0])
+
+                if (!pd || !cupom) {
+                    interaction.reply({ content: `${dbe.get(`13`)} | Cupom não encontrado.`, ephemeral: true })
+                    return
+                }
+
+                const validade = Number(cupom.validade || 0)
+                const diasRestantes = validade > 0 ? String(Math.max(1, Math.ceil((validade - Date.now()) / (24 * 60 * 60 * 1000)))) : ""
+                const maxUsos = Number(cupom.maxUsos || 0) > 0 ? String(cupom.maxUsos) : ""
+
+                const modal = new ModalBuilder()
+                    .setCustomId(`${id}_${cupom.nome}_modal_configpd_cupom_avancado`)
+                    .setTitle("Cupom • Validade & Limite")
+
+                const text1 = new TextInputBuilder()
+                    .setCustomId("text1")
+                    .setLabel("Validade em dias (vazio = sem validade)")
+                    .setPlaceholder("Ex: 7")
+                    .setStyle(1)
+                    .setRequired(false)
+                    .setMaxLength(6)
+                    .setValue(diasRestantes)
+
+                const text2 = new TextInputBuilder()
+                    .setCustomId("text2")
+                    .setLabel("Máximo de usos por pessoa (vazio = ilimitado)")
+                    .setPlaceholder("Ex: 1")
+                    .setStyle(1)
+                    .setRequired(false)
+                    .setMaxLength(6)
+                    .setValue(maxUsos)
+
+                modal.addComponents(new ActionRowBuilder().addComponents(text1))
+                modal.addComponents(new ActionRowBuilder().addComponents(text2))
+
+                return interaction.showModal(modal)
+            }
+
             if (customId === "select_produtos") {
                 const values = interaction.values[0]
                 const id = values.split("_")[0]
@@ -3697,6 +4181,48 @@ module.exports = {
             const id = customId.split("_")[0]
             const nome = customId.split("_")[1]
 
+            if (customId.endsWith("_modal_configpd_cupom_avancado")) {
+                const nomeCupom = customId.slice(`${id}_`.length, -"_modal_configpd_cupom_avancado".length)
+                const pd = db.get(`${id}`)
+                const cupom = (pd?.cupons || []).find(a => String(a.nome) === String(nomeCupom))
+
+                if (!pd || !cupom) {
+                    interaction.reply({ content: `${dbe.get(`13`)} | Cupom não encontrado.`, ephemeral: true })
+                    return
+                }
+
+                const diasTexto = String(interaction.fields.getTextInputValue("text1") || "").trim()
+                const usosTexto = String(interaction.fields.getTextInputValue("text2") || "").trim()
+
+                let expiracao = 0
+                if (diasTexto) {
+                    const dias = Number(diasTexto.replace(",", "."))
+                    if (!Number.isFinite(dias) || dias <= 0) {
+                        interaction.reply({ content: `${dbe.get(`13`)} | Validade inválida! Informe um número de dias maior que zero.`, ephemeral: true })
+                        return
+                    }
+                    expiracao = validadeEmDias(dias)
+                }
+
+                let maxUsos = 0
+                if (usosTexto) {
+                    const usos = Number(usosTexto)
+                    if (!Number.isInteger(usos) || usos <= 0) {
+                        interaction.reply({ content: `${dbe.get(`13`)} | Limite inválido! Informe um número inteiro maior que zero.`, ephemeral: true })
+                        return
+                    }
+                    maxUsos = usos
+                }
+
+                cupom.validade = expiracao
+                cupom.maxUsos = maxUsos
+                cupom.usos = cupom.usos || {}
+                db.set(`${id}`, pd)
+
+                await interaction.update(montarTelaCuponsProduto(interaction, id, pd))
+                interaction.followUp({ content: `${dbe.get(`6`)} | Cupom **${cupom.nome}** atualizado: ${expiracao ? textoValidade({ validade: expiracao }) : "sem validade"}, ${maxUsos ? `${maxUsos}x por pessoa` : "usos ilimitados"}.`, ephemeral: true }).catch(() => {})
+            }
+
             if (customId.endsWith("_modal_configpd_cupom_limpar")) {
                 const confirma = interaction.fields.getTextInputValue("text1")
 
@@ -3711,7 +4237,7 @@ module.exports = {
                 db.set(`${id}`, pd)
                 let cuponss = ""
                 const a = pd.cupons || []
-                await a.map((entry, index) => { cuponss += `- **Nome:** \`${entry.nome}\`. **Desconto:** \`${entry.porcentagem}%\`. **Valor Máximo:** \`${entry.valormax ? `R$${Number(entry.valormax).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : "Não Definido"}\`. **Valor Mínimo:** \`${entry.valormin ? `R$${Number(entry.valormin).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : "Não Definido"}\`. **Cargo:** ${entry.cargo ? `<@&${entry.cargo}>` : `Não Definido`} \n`; });
+                await a.map((entry, index) => { cuponss += `- **Nome:** \`${entry.nome}\`. **Desconto:** \`${entry.porcentagem}%\`. **Valor Máximo:** \`${entry.valormax ? `R$${Number(entry.valormax).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : "Não Definido"}\`. **Valor Mínimo:** \`${entry.valormin ? `R$${Number(entry.valormin).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : "Não Definido"}\`. **Validade:** \`${textoValidade(entry)}\`. **Limite:** \`${textoLimite(entry)}\`. **Cargo:** ${entry.cargo ? `<@&${entry.cargo}>` : `Não Definido`} \n`; });
 
                 const embed = new EmbedBuilder()
                     .setAuthor({ name: "Configurando Produto", iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
@@ -3762,7 +4288,7 @@ module.exports = {
                 db.set(`${id}`, pd)
                 let cuponss = ""
                 const a = pd.cupons || []
-                await a.map((entry, index) => { cuponss += `- **Nome:** \`${entry.nome}\`. **Desconto:** \`${entry.porcentagem}%\`. **Valor Máximo:** \`${entry.valormax ? `R$${Number(entry.valormax).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : "Não Definido"}\`. **Valor Mínimo:** \`${entry.valormin ? `R$${Number(entry.valormin).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : "Não Definido"}\`. **Cargo:** ${entry.cargo ? `<@&${entry.cargo}>` : `Não Definido`} \n`; });
+                await a.map((entry, index) => { cuponss += `- **Nome:** \`${entry.nome}\`. **Desconto:** \`${entry.porcentagem}%\`. **Valor Máximo:** \`${entry.valormax ? `R$${Number(entry.valormax).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : "Não Definido"}\`. **Valor Mínimo:** \`${entry.valormin ? `R$${Number(entry.valormin).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : "Não Definido"}\`. **Validade:** \`${textoValidade(entry)}\`. **Limite:** \`${textoLimite(entry)}\`. **Cargo:** ${entry.cargo ? `<@&${entry.cargo}>` : `Não Definido`} \n`; });
 
                 const embed = new EmbedBuilder()
                     .setAuthor({ name: "Configurando Produto", iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
@@ -3832,7 +4358,7 @@ module.exports = {
                 db.set(`${id}`, pd)
                 let cuponss = ""
                 const a = pd.cupons || []
-                await a.map((entry, index) => { cuponss += `- **Nome:** \`${entry.nome}\`. **Desconto:** \`${entry.porcentagem}%\`. **Valor Máximo:** \`${entry.valormax ? `R$${Number(entry.valormax).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : "Não Definido"}\`. **Valor Mínimo:** \`${entry.valormin ? `R$${Number(entry.valormin).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : "Não Definido"}\`. **Cargo:** ${entry.cargo ? `<@&${entry.cargo}>` : `Não Definido`} \n`; });
+                await a.map((entry, index) => { cuponss += `- **Nome:** \`${entry.nome}\`. **Desconto:** \`${entry.porcentagem}%\`. **Valor Máximo:** \`${entry.valormax ? `R$${Number(entry.valormax).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : "Não Definido"}\`. **Valor Mínimo:** \`${entry.valormin ? `R$${Number(entry.valormin).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : "Não Definido"}\`. **Validade:** \`${textoValidade(entry)}\`. **Limite:** \`${textoLimite(entry)}\`. **Cargo:** ${entry.cargo ? `<@&${entry.cargo}>` : `Não Definido`} \n`; });
 
                 const embed = new EmbedBuilder()
                     .setAuthor({ name: "Configurando Produto", iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
@@ -3898,7 +4424,7 @@ module.exports = {
                 db.set(`${id}`, pd)
                 let cuponss = ""
                 const a = pd.cupons || []
-                await a.map((entry, index) => { cuponss += `- **Nome:** \`${entry.nome}\`. **Desconto:** \`${entry.porcentagem}%\`. **Valor Máximo:** \`${entry.valormax ? `R$${Number(entry.valormax).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : "Não Definido"}\`. **Valor Mínimo:** \`${entry.valormin ? `R$${Number(entry.valormin).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : "Não Definido"}\`. **Cargo:** ${entry.cargo ? `<@&${entry.cargo}>` : `Não Definido`} \n`; });
+                await a.map((entry, index) => { cuponss += `- **Nome:** \`${entry.nome}\`. **Desconto:** \`${entry.porcentagem}%\`. **Valor Máximo:** \`${entry.valormax ? `R$${Number(entry.valormax).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : "Não Definido"}\`. **Valor Mínimo:** \`${entry.valormin ? `R$${Number(entry.valormin).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : "Não Definido"}\`. **Validade:** \`${textoValidade(entry)}\`. **Limite:** \`${textoLimite(entry)}\`. **Cargo:** ${entry.cargo ? `<@&${entry.cargo}>` : `Não Definido`} \n`; });
 
                 const embed = new EmbedBuilder()
                     .setAuthor({ name: "Configurando Produto", iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
@@ -4414,77 +4940,83 @@ module.exports = {
                     interaction.reply({ content: `${dbe.get(`13`)} | Produto não encontrado.`, ephemeral: true })
                     return;
                 }
+                const filhos = pd.produtos.filter(a => a.variacaoDe === nome)
+                if (filhos.length > 0) {
+                    interaction.reply({ content: `${dbe.get(`13`)} | **${nome}** possui ${filhos.length} variação(ões). Remova as variações antes de excluir o produto principal.`, ephemeral: true })
+                    return;
+                }
                 pd.produtos.splice(index, 1)
                 await db.set(`${id}`, pd)
-                let produto = ""
 
-                await pd.produtos.slice(0, 10).map((entry, index) => {
-                    produto += `> **Nome:** \`${entry.nome}\`. **Estoque:** \`${estoqueLabel(entry)}\`. **Valor:** \`R$${Number(entry.preco).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}\`\n`;
-                });
-                const embed = new EmbedBuilder()
-                    .setAuthor({ name: "Configurando Produto", iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
-                    .setColor(dbc.get("color"))
-                    .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Selecione um produto que você deseja configurar.`)
-                    .addFields(
-                        {
-                            name: `Detalhes dos Produtos:`,
-                            value: `${produto || "Nenhum Produto Criado."}`,
-                            inline: true
-                        },
-                    )
-                    .setThumbnail(interaction.guild.iconURL({ dynamic: true }))
-                    .setTimestamp()
-
-                const actionrowselect = new StringSelectMenuBuilder()
-                    .setCustomId('select_produtos')
-                    .setPlaceholder(`Selecione um produto! (Total ${pd.produtos.length})`)
-
-                let emjcai = dbep.get(`35`)
-
-                if (pd.produtos.length <= 0) {
-                    actionrowselect.addOptions(
-                        {
-                            label: `Não tem produtos, crie um!`,
-                            value: `nenhum_produto`
-                        }
-                    )
-                }
-                await pd.produtos.map(async (entry) => {
-                    actionrowselect.addOptions(
-                        {
-                            label: `Nome: ${entry.nome}`,
-                            description: `Valor: R$${entry.preco}, Estoque: ${estoqueLabel(entry)}`,
-                            emoji: emjcai,
-                            value: `${id}_${entry.nome}`
-                        }
-                    )
-                })
-
-                const select = new ActionRowBuilder()
-                    .addComponents(actionrowselect)
-                let emjvol = dbep.get(`29`)
-                let emjmais = dbep.get(`20`)
-                let emjmenos = dbep.get(`21`)
-                const row = new ActionRowBuilder()
-                    .addComponents(
-                        new ButtonBuilder()
-                            .setStyle(2)
-                            .setCustomId(`${id}_configpd_pd_add`)
-                            .setLabel(`Adicionar Produto`)
-                            .setEmoji(emjmais),
-                        new ButtonBuilder()
-                            .setStyle(2)
-                            .setCustomId(`${id}_configpd_pd_sub`)
-                            .setLabel(`Remover Produto`)
-                            .setEmoji(emjmenos),
-                        new ButtonBuilder()
-                            .setStyle(1)
-                            .setCustomId(`${id}_configpd`)
-                            .setLabel(`Voltar`)
-                            .setEmoji(emjvol)
-                    )
-                await interaction.update({ embeds: [embed], components: [select, row] })
+                await interaction.update(montarTelaProdutos(interaction, id, pd))
                 interaction.followUp({ content: `${dbe.get(`6`)} | Produto Deletado!`, ephemeral: true })
+                return
+            }
+            if (customId.endsWith("_modal_configpd_pd_variacao")) {
+                const nomePai = String(interaction.fields.getTextInputValue("text1") || "").trim()
+                const nomeVariacao = String(interaction.fields.getTextInputValue("text2") || "").trim()
+                const preco = String(interaction.fields.getTextInputValue("text3") || "").trim()
+                const emoji = String(interaction.fields.getTextInputValue("text4") || "").trim()
+
+                if (!db.has(id)) {
+                    interaction.reply({ content: `${dbe.get(`13`)} | Painel não encontrado.`, ephemeral: true })
+                    return;
+                }
+
+                if (!nomePai || !nomeVariacao) {
+                    interaction.reply({ content: `${dbe.get(`13`)} | Informe o produto principal e o nome da variação.`, ephemeral: true })
+                    return;
+                }
+
+                const pd = await db.get(`${id}`)
+                const produtos = pd.produtos || []
+                const pai = produtos.find(item => item.nome === nomePai)
+
+                if (!pai) {
+                    interaction.reply({ content: `${dbe.get(`13`)} | Produto principal não encontrado. Use o nome exato do produto.`, ephemeral: true })
+                    return;
+                }
+                if (pai.variacaoDe) {
+                    interaction.reply({ content: `${dbe.get(`13`)} | **${pai.nome}** já é uma variação e não pode ter variações.`, ephemeral: true })
+                    return;
+                }
+
+                const nomeCompleto = `${nomePai} • ${nomeVariacao}`
+                if (produtos.some(item => item.nome === nomeCompleto)) {
+                    interaction.reply({ content: `${dbe.get(`13`)} | Já existe uma variação com esse nome.`, ephemeral: true })
+                    return;
+                }
+                if (produtos.length >= 20) {
+                    interaction.reply({ content: `${dbe.get(`13`)} | O máximo de produtos cadastrados atingido.`, ephemeral: true })
+                    return;
+                }
+                const precoNumero = Number(String(preco).replace(",", "."))
+                if (!Number.isFinite(precoNumero) || precoNumero < 0) {
+                    interaction.reply({ content: `${dbe.get(`13`)} | Preço inválido.`, ephemeral: true })
+                    return;
+                }
+                if (emoji) {
+                    const discordEmojiRegex = /^<a?:[a-zA-Z0-9_]+:\d+>$/;
+                    const unicodeEmojiRegex = /^[\u{1F600}-\u{1F64F}\u{1F300}-\u{1F5FF}\u{1F680}-\u{1F6FF}\u{1F700}-\u{1F77F}\u{1F780}-\u{1F7FF}\u{1F800}-\u{1F8FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}\u{1F900}-\u{1F9FF}\u{1FA70}-\u{1FAFF}\u{1F1E6}-\u{1F1FF}\u{200D}\u{20E3}\u{FE0F}\u{1F000}-\u{1FFFF}]+$/u;
+                    if (!discordEmojiRegex.test(emoji) && !unicodeEmojiRegex.test(emoji)) {
+                        interaction.reply({ content: `${dbe.get(`13`)} | Emoji inválido! `, ephemeral: true })
+                        return;
+                    }
+                }
+
+                pd.produtos.push({
+                    nome: nomeCompleto,
+                    variacaoDe: nomePai,
+                    variacaoNome: nomeVariacao,
+                    emoji: emoji || pai.emoji || "",
+                    preco: precoNumero,
+                    estoque: [],
+                    condições: {}
+                })
+                await db.set(`${id}`, pd)
+
+                await interaction.update(montarTelaProdutos(interaction, id, pd))
+                return interaction.followUp({ content: `${dbe.get(`6`)} | Variação **${nomeVariacao}** adicionada ao produto **${nomePai}**!`, ephemeral: true }).catch(() => {})
             }
             if (customId.endsWith("_modal_configpd_pd_add")) {
                 const nome = interaction.fields.getTextInputValue("text1");
@@ -4568,10 +5100,15 @@ module.exports = {
                     )
                 }
                 await db.get(`${id}`).produtos.map(async (entry) => {
+                    const resumo = resumoVariacoes(db.get(`${id}`).produtos, entry)
+                    const descEstoque = resumo ? `${resumo.estoqueLabel} em ${resumo.quantidade} variação(ões)` : `Estoque: ${estoqueLabel(entry)}`
+                    const descPreco = resumo && resumo.precoMinimo !== resumo.precoMaximo
+                        ? `R$${Number(resumo.precoMinimo).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ~ R$${Number(resumo.precoMaximo).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+                        : `R$${Number(entry.preco).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
                     actionrowselect.addOptions(
                         {
-                            label: `Nome: ${entry.nome}`,
-                            description: `Valor: R$${entry.preco}, Estoque: ${estoqueLabel(entry)}`,
+                            label: `Nome: ${entry.nome}`.slice(0, 100),
+                            description: `Valor: ${descPreco}, ${descEstoque}${entry.variacaoDe ? ` • Variação de ${entry.variacaoDe}` : ""}`.slice(0, 100),
                             emoji: emjcai,
                             value: `${id}_${entry.nome}`
                         }
@@ -4595,6 +5132,11 @@ module.exports = {
                             .setCustomId(`${id}_configpd_pd_sub`)
                             .setLabel(`Remover Produto`)
                             .setEmoji(emjmenos),
+                        new ButtonBuilder()
+                            .setStyle(2)
+                            .setCustomId(`${id}_configpd_pd_variacao`)
+                            .setLabel(`Adicionar Variação`)
+                            .setEmoji(dbep.get(`23`)),
                         new ButtonBuilder()
                             .setStyle(1)
                             .setCustomId(`${id}_configpd`)

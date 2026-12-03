@@ -12,6 +12,7 @@ const DbCupons = new JsonDatabase({ databasePath: "./json/cupons.json" })
 const { enviarProduto } = require("../../Functions/CarrinhoAprovado")
 const Pagamentos = require("../../Functions/Pagamentos")
 const { estoqueInfinito, estoqueLabel } = require("../../Functions/Estoque")
+const { acharCupomGlobal, acharCupomProduto, validarCupom } = require("../../Functions/Cupons")
 
 const ERRO = () => `${dbe.get("13")} | Ocorreu um erro ao processar essa ação.`
 
@@ -354,9 +355,17 @@ module.exports = {
 
                     if (!produto) return replyErro(interaction, `${dbe.get("13")} | Produto não encontrado.`)
 
-                    const cupomProduto = (pd?.cupons || []).find(a => a.nome.toLowerCase() === nomeCupom.toLowerCase())
-                    const cupomGlobalBruto = DbCupons.get(nomeCupom)
-                    const cupomGlobal = cupomGlobalBruto && cupomGlobalBruto.nome ? cupomGlobalBruto : null
+                    const cupomGlobal = acharCupomGlobal(nomeCupom)
+                    const cupomProduto = acharCupomProduto(produto, nomeCupom) || acharCupomProduto(pd, nomeCupom)
+
+                    if (!cupomGlobal && !cupomProduto) {
+                        return replyErro(interaction, `${dbe.get("13")} | Cupom não encontrado!`)
+                    }
+
+                    const erroCupom = validarCupom(cupomGlobal || cupomProduto, interaction.user.id)
+                    if (erroCupom) {
+                        return replyErro(interaction, `${dbe.get("13")} | ${erroCupom}`)
+                    }
 
                     let desconto = null
                     let valormax = null
@@ -376,10 +385,6 @@ module.exports = {
                         valormin = cupomProduto.valormin
                         cargo = cupomProduto.cargo
                         nomeFinal = cupomProduto.nome
-                    }
-
-                    if (!cupomGlobal && !cupomProduto) {
-                        return replyErro(interaction, `${dbe.get("13")} | Cupom não encontrado!`)
                     }
 
                     const valor = Number(produto.preco * Number(dc.get(`${canalId}.quantidade`) || 1))

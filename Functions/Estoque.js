@@ -37,10 +37,43 @@ function itensEntrega(produto, quantidade) {
     return produto.estoque.splice(0, qtd)
 }
 
+/** Variações (produtos filhos) de um produto. */
+function variacoesDe(produtos, produto) {
+    if (!produto || !Array.isArray(produtos)) return []
+    return produtos.filter(item => item && item.variacaoDe === produto.nome)
+}
+
+/**
+ * Resumo de preço/estoque de um produto com variações.
+ * Retorna null quando o produto não tem variações.
+ */
+function resumoVariacoes(produtos, produto) {
+    const variacoes = variacoesDe(produtos, produto)
+    if (variacoes.length === 0) return null
+
+    const precos = variacoes.map(item => Number(item.preco) || 0)
+    const temInfinito = variacoes.some(item => estoqueInfinito(item))
+    const estoqueTotal = variacoes.reduce((acc, item) => {
+        if (estoqueInfinito(item)) return acc
+        return acc + (Array.isArray(item.estoque) ? item.estoque.length : 0)
+    }, 0)
+
+    return {
+        quantidade: variacoes.length,
+        precoMinimo: Math.min(...precos),
+        precoMaximo: Math.max(...precos),
+        temInfinito,
+        estoqueTotal,
+        estoqueLabel: temInfinito ? "∞" : String(estoqueTotal),
+    }
+}
+
 module.exports = {
     ENTREGA_PADRAO,
     estoqueInfinito,
     estoqueQuantidade,
     estoqueLabel,
     itensEntrega,
+    variacoesDe,
+    resumoVariacoes,
 }

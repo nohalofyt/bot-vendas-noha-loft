@@ -9,6 +9,54 @@ const dbep = new JsonDatabase({ databasePath: "./json/emojisGlob.json"})
 const cfg = new JsonDatabase({ databasePath: "./json/configGlob.json"})
 const dbs = new JsonDatabase({ databasePath: "./json/saldo.json"})
 const { horariosAutoRepost, normalizarHorario, testarAutoRepost } = require("../../Functions/AutoRepost")
+const { limiteConfigurado } = require("../../Functions/RestockAlert")
+
+function montarEmbedRestock(interaction) {
+    const ligado = dbc.get("restock.sistema") === "ON"
+    const canal = dbc.get("restock.canal")
+    const limite = limiteConfigurado()
+
+    const embed = new EmbedBuilder()
+        .setAuthor({ name: "Configurando Alerta de Estoque", iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
+        .setColor(dbc.get("color"))
+        .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- O bot avisa no canal escolhido quando o estoque de um produto ficar baixo ou zerar.`)
+        .setThumbnail(interaction.guild.iconURL({ dynamic: true }))
+        .addFields(
+            { name: `Sistema:`, value: ligado ? `${dbep.get("4")} Ligado` : `${dbep.get("2")} Desligado`, inline: true },
+            { name: `Canal:`, value: canal ? `<#${canal}>` : "Não definido", inline: true },
+            { name: `Avisar com:`, value: `\`${limite}\` item(ns) ou menos`, inline: true },
+        )
+
+    const canalSelect = new ActionRowBuilder()
+        .addComponents(
+            new Discord.ChannelSelectMenuBuilder()
+                .setChannelTypes(Discord.ChannelType.GuildText)
+                .setCustomId("config_mod_restock_canal")
+                .setPlaceholder("Selecione o canal dos avisos.")
+                .setMaxValues(1)
+        )
+
+    const row = new ActionRowBuilder()
+        .addComponents(
+            new ButtonBuilder()
+                .setStyle(ligado ? 4 : 3)
+                .setCustomId(`config_mod_restock_sistema`)
+                .setLabel(ligado ? "Desligar Sistema" : "Ligar Sistema")
+                .setEmoji(dbep.get(ligado ? "4" : "2")),
+            new ButtonBuilder()
+                .setStyle(2)
+                .setCustomId(`config_mod_restock_limite`)
+                .setLabel(`Alterar Limite`)
+                .setEmoji(dbep.get("34")),
+            new ButtonBuilder()
+                .setStyle(1)
+                .setCustomId(`config_mod`)
+                .setLabel(`Voltar`)
+                .setEmoji(dbep.get("29")),
+        )
+
+    return { embeds: [embed], components: [canalSelect, row], content: "" }
+}
 
 function montarEmbedAutoRepost(interaction) {
     const horarios = horariosAutoRepost()
@@ -77,6 +125,11 @@ module.exports = {
                 .setCustomId(`config_mod_autorepost`)
                 .setLabel(`Auto Repost`)
                 .setEmoji(dbep.get("6")),
+                new ButtonBuilder()
+                .setStyle(2)
+                .setCustomId(`config_mod_restock`)
+                .setLabel(`Alerta de Estoque`)
+                .setEmoji(dbep.get("23")),
             )
             const rowvol = new ActionRowBuilder()
             .addComponents(
@@ -146,6 +199,46 @@ module.exports = {
                 return interaction.editReply({ content: `${dbe.get("13")} | Não consegui repostar os painéis agora.` })
             }
             return interaction.editReply({ content: `${dbe.get("6")} | Repostagem concluída: **${resultado.enviados}** painel(is) reenviado(s)${resultado.falhas ? `, **${resultado.falhas}** falha(s)` : ""}.` })
+        }
+        if (interaction.customId === "config_mod_restock") {
+            await interaction.update(montarEmbedRestock(interaction))
+        }
+        if (interaction.customId === "config_mod_restock_sistema") {
+            const ligado = dbc.get(`restock.sistema`) === "ON"
+            if (!ligado && !dbc.get(`restock.canal`)) {
+                return interaction.reply({ content: `${dbe.get("13")} | Selecione o canal dos avisos antes de ligar o sistema!`, ephemeral: true })
+            }
+            dbc.set(`restock.sistema`, ligado ? "OFF" : "ON")
+            await interaction.update(montarEmbedRestock(interaction))
+        }
+        if (interaction.customId === "config_mod_restock_limite") {
+            const modal = new ModalBuilder()
+                .setTitle("Alerta de Estoque • Limite")
+                .setCustomId(`modal_config_mod_restock_limite`)
+
+            const text = new TextInputBuilder()
+                .setStyle(1)
+                .setCustomId("text1")
+                .setLabel(`Avisar quando o estoque for <= a`)
+                .setPlaceholder(`Ex: 3 (0 = avisar só quando zerar)`)
+                .setMaxLength(5)
+                .setRequired(true)
+                .setValue(String(limiteConfigurado()))
+
+            modal.addComponents(new ActionRowBuilder().addComponents(text))
+            await interaction.showModal(modal)
+        }
+        if (interaction.isModalSubmit() && interaction.customId === "modal_config_mod_restock_limite") {
+            const texto = String(interaction.fields.getTextInputValue("text1") || "").trim()
+            const limite = Number(texto)
+
+            if (!Number.isInteger(limite) || limite < 0) {
+                return interaction.reply({ content: `${dbe.get("13")} | Limite inválido! Informe um número inteiro igual ou maior que zero.`, ephemeral: true })
+            }
+
+            dbc.set(`restock.limite`, limite)
+            await interaction.update(montarEmbedRestock(interaction))
+            await interaction.followUp({ content: `${dbe.get("6")} | Limite de aviso atualizado para \`${limite}\`.`, ephemeral: true }).catch(() => {})
         }
         if (interaction.customId === "config_mod_logs") {
             const embed = new EmbedBuilder()
@@ -464,6 +557,10 @@ module.exports = {
                 const canal = interaction.values[0]
                 dbc.set("logs.entrada.saiu", canal)
                 config_mod_logs_entrada(interaction)
+            }
+            if (option === "config_mod_restock_canal") {
+                dbc.set("restock.canal", interaction.values[0])
+                await interaction.update(montarEmbedRestock(interaction))
             }
         }
         if (interaction.customId === "config_pagamentos_canais") {

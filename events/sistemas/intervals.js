@@ -8,6 +8,8 @@ const Discord = require("discord.js")
 const db = new JsonDatabase({ databasePath: "./json/produtos.json"})
 const dbep = new JsonDatabase({ databasePath: "./json/emojisGlob.json"})
 const { verificarAutoRepost } = require("../../Functions/AutoRepost")
+const { verificarEstoqueBaixo } = require("../../Functions/RestockAlert")
+const { verificarSorteios } = require("../../Functions/Sorteios")
 module.exports = {
     name: "clientReady",
     once: true,
@@ -74,6 +76,20 @@ module.exports = {
                 await verificarAutoRepost(client)
             } catch (error) {
                 console.error("[autorepost] Erro no loop de repostagem:", error)
+            }
+
+            // Alerta de estoque baixo
+            try {
+                await verificarEstoqueBaixo(client)
+            } catch (error) {
+                console.error("[restock] Erro no loop de alerta de estoque:", error)
+            }
+
+            // Sorteios
+            try {
+                await verificarSorteios(client)
+            } catch (error) {
+                console.error("[sorteio] Erro no loop de sorteios:", error)
             }
             } catch (error) {
                 console.error("[intervals] Erro no loop principal:", error)

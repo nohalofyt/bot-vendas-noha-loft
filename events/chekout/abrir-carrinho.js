@@ -9,6 +9,7 @@ const Discord = require("discord.js")
 const dbep = new JsonDatabase({ databasePath: "./json/emojisGlob.json"})
 const { updateEspecifico, sendMessage } = require("../../Functions/UpdateMessageBuy")
 const Pagamentos = require("../../Functions/Pagamentos")
+const { estoqueInfinito, estoqueLabel } = require("../../Functions/Estoque")
 module.exports = {
     name: "interactionCreate",
     run: async (interaction, client) => {
@@ -64,7 +65,7 @@ module.exports = {
                 }
                 updateEspecifico(interaction, x)
                 if (produto) {
-                    if (produto.estoque.length <= 0) {
+                    if (!estoqueInfinito(produto) && produto.estoque.length <= 0) {
                         const embed = new Discord.EmbedBuilder()
                         .setAuthor({ name: "Produto sem Estoque!", iconURL: interaction.user.displayAvatarURL({})})
                         .setDescription(`- Este produto está sem estoque no momento, aguarde um reabastecimento!`)
@@ -114,7 +115,7 @@ module.exports = {
                         .addFields(
                             { name: `Detalhes do Carrinho:`, value: `\`1x\` __${produto.nome}__ | R$${Number(produto.preco).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` },
                             { name: `Valor Unidade:`, value: `R$${Number(produto.preco).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, inline:true },
-                            { name: `Estoque:`, value: `${produto.estoque.length}`, inline:true },
+                            { name: `Estoque:`, value: `${estoqueLabel(produto)}`, inline:true },
                         )
                         .setThumbnail(interaction.guild.iconURL({}))
                         
@@ -265,7 +266,7 @@ module.exports = {
                     }
                     updateEspecifico(interaction, x)
                     if (produto) {
-                        if (produto.estoque.length <= 0) {
+                        if (!estoqueInfinito(produto) && produto.estoque.length <= 0) {
                             const embed = new Discord.EmbedBuilder()
                             .setAuthor({ name: "Produto sem Estoque!", iconURL: interaction.user.displayAvatarURL({})})
                             .setDescription(`- Este produto está sem estoque no momento, aguarde um reabastecimento!`)
@@ -315,7 +316,7 @@ module.exports = {
                             .addFields(
                                 { name: `Detalhes do Carrinho:`, value: `\`1x\` __${produto.nome}__ | R$${Number(produto.preco).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` },
                                 { name: `Valor Unidade:`, value: `R$${Number(produto.preco).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, inline:true },
-                                { name: `Estoque:`, value: `${produto.estoque.length}`, inline:true },
+                                { name: `Estoque:`, value: `${estoqueLabel(produto)}`, inline:true },
                             )
                             .setThumbnail(interaction.guild.iconURL({}))
                             let emjdin = dbep.get(`9`)

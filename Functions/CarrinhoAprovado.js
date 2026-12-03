@@ -15,6 +15,7 @@ const dbep = new JsonDatabase({ databasePath: "./json/emojisGlob.json" })
 const fs = require("fs")
 const { updateEspecifico } = require("./UpdateMessageBuy")
 const Pagamentos = require("./Pagamentos")
+const { estoqueInfinito } = require("./Estoque")
 
 async function deleteMessages(interaction) {
     while (true) {
@@ -179,7 +180,7 @@ async function enviarProduto(interaction, doc, banco, metodo) {
     const valorForm = calcularValorForm(produto, canalId)
 
     const nmrentregas = Number(dc.get(`${canalId}.quantidade`))
-    const disponivelAntes = Array.isArray(produto.estoque) ? produto.estoque.length : 0
+    const disponivelAntes = estoqueInfinito(produto) ? Infinity : (Array.isArray(produto.estoque) ? produto.estoque.length : 0)
 
     if (disponivelAntes <= 0) {
         const embedsBase = new EmbedBuilder()
@@ -233,11 +234,13 @@ async function enviarProduto(interaction, doc, banco, metodo) {
         return
     }
 
-    const produtos = produto.estoque.splice(0, nmrentregas)
+    const produtos = estoqueInfinito(produto)
+        ? Array.from({ length: Math.max(1, nmrentregas) }, () => String(produto.entregaInfinito || "Entrega não configurada. Fale com o suporte."))
+        : produto.estoque.splice(0, nmrentregas)
     const total = produtos.reduce((acc, item) => acc + String(item).length, 0)
     db.set(`${painel}`, pd)
 
-    const faltando = Math.max(0, nmrentregas - produtos.length)
+    const faltando = estoqueInfinito(produto) ? 0 : Math.max(0, nmrentregas - produtos.length)
     for (let i = 0; i < faltando; i++) {
         produtos.push("Peça para um staff reembolsar você! Faltou produto.")
     }

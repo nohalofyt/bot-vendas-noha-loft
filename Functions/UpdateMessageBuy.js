@@ -6,12 +6,13 @@ const dbp = new JsonDatabase({ databasePath: "./json/personalizados.json"})
 const db = new JsonDatabase({ databasePath: "./json/produtos.json"})
 const fs = require("fs")
 const Discord = require("discord.js")
+const { estoqueLabel } = require("./Estoque")
 
 function buildPainelOptions(interaction, x) {
     const modo = dbp.get(`modo`) || "embed"
     const firstProduct = x.produtos[0]
     const precoPrimeiro = Number(firstProduct.preco || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-    const estoquePrimeiro = (firstProduct.estoque || []).length
+    const estoquePrimeiro = estoqueLabel(firstProduct)
 
     const button = new ButtonBuilder()
         .setStyle(db.get(`${x.id}.button.style`) || dbp.get(`painel_button.button.style`) || 2)
@@ -29,7 +30,7 @@ function buildPainelOptions(interaction, x) {
 
     for (const c of x.produtos.slice(0, 25)) {
         const precoFmt = Number(c.preco || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-        const estoqueLen = (c.estoque || []).length
+        const estoqueLen = estoqueLabel(c)
         let itemTitulo = String(dbp.get(`painel_select.select.text`) || "{nome}")
             .replace("{nome}", c.nome || "")
             .replace("{valor}", precoFmt)

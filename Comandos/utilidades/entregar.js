@@ -7,6 +7,7 @@ const db = new JsonDatabase({ databasePath: "./json/produtos.json"})
 const fs = require("fs")
 const Discord = require("discord.js")
 const { updateEspecifico } = require("../../Functions/UpdateMessageBuy")
+const { estoqueInfinito, estoqueLabel } = require("../../Functions/Estoque")
 
 module.exports = {
     name: "delivery", 
@@ -71,7 +72,7 @@ module.exports = {
             } else {
                 await interaction.respond(
                     filtered.map(choice => ({
-                        name: `⚡- Painel: ${choice.painelId} | 🪪 - Nome: ${choice.nome} | 📦 - Estoque: ${choice.estoque.length}`,
+                        name: `⚡- Painel: ${choice.painelId} | 🪪 - Nome: ${choice.nome} | 📦 - Estoque: ${choice.infinito ? "∞" : choice.estoque.length}`,
                         value: `${choice.painelId}_${choice.nome}`
                     }))
                 );
@@ -113,12 +114,14 @@ module.exports = {
         
         let estoque = pd.estoque || [];
         
-        if (estoque.length < 1) {
+        if (!estoqueInfinito(pd) && estoque.length < 1) {
             return interaction.editReply({ ephemeral: true, content: `${dbe.get(`13`)} | Este produto não tem estoque!` });
         }
         
         const nmrentregas = qtd;
-        const produtos = pd.estoque.splice(0, nmrentregas);
+        const produtos = estoqueInfinito(pd)
+            ? Array.from({ length: nmrentregas }, () => String(pd.entregaInfinito || "Entrega não configurada. Fale com o suporte."))
+            : pd.estoque.splice(0, nmrentregas);
         const total = produtos.reduce((acc, item) => acc + item.length, 0);
         db.set(`${painelId}.produtos`, produtoss);
         

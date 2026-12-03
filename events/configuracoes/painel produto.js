@@ -12,6 +12,45 @@ const dbep = new JsonDatabase({ databasePath: "./json/emojisGlob.json" })
 const cfg = new JsonDatabase({ databasePath: "./json/configGlob.json" })
 const { updateEspecifico, sendMessage } = require("../../Functions/UpdateMessageBuy")
 const { gerarGraficoVendas, resumirSerie } = require("../../Functions/GraficoVendas")
+const { estoqueInfinito, estoqueLabel } = require("../../Functions/Estoque")
+
+function montarTelaEstoqueInfinito(interaction, id, nome) {
+    const pd = db.get(`${id}`) || {}
+    const pdd = (pd.produtos || []).find(a => a.nome === nome) || {}
+    const ativo = !!pdd.infinito
+
+    const embed = new EmbedBuilder()
+        .setAuthor({ name: "Configurando Estoque Infinito", iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
+        .setColor(dbc.get("color"))
+        .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- No **estoque infinito** o produto nunca acaba: **todos** os compradores recebem o mesmo link/texto.`)
+        .addFields(
+            { name: `Status:`, value: ativo ? "`∞ Ativado`" : "`❌ Desativado`", inline: true },
+            { name: `Conteúdo entregue:`, value: pdd.entregaInfinito ? `\`\`\`${String(pdd.entregaInfinito).slice(0, 900)}\`\`\`` : "Ainda não definido.", inline: false },
+        )
+        .setThumbnail(interaction.guild.iconURL({ dynamic: true }))
+        .setTimestamp()
+
+    const row = new ActionRowBuilder()
+        .addComponents(
+            new ButtonBuilder()
+                .setStyle(ativo ? 4 : 3)
+                .setCustomId(`${id}_${nome}_configpd_pd_addestoque_infinito_toggle`)
+                .setLabel(ativo ? `Desativar` : `Ativar`)
+                .setEmoji(dbep.get(ativo ? `2` : `4`)),
+            new ButtonBuilder()
+                .setStyle(2)
+                .setCustomId(`${id}_${nome}_configpd_pd_addestoque_infinito_editar`)
+                .setLabel(`Definir Texto/Link`)
+                .setEmoji(dbep.get(`1`)),
+            new ButtonBuilder()
+                .setStyle(1)
+                .setCustomId(`${id}_${nome}_configpd_pd_addestoque`)
+                .setLabel(`Voltar`)
+                .setEmoji(dbep.get(`29`)),
+        )
+
+    return { embeds: [embed], components: [row] }
+}
 
 
 module.exports = {
@@ -1171,12 +1210,12 @@ module.exports = {
                                         let titulo = dbp.get(`painel_select.select.text`);
                                         titulo = titulo.replace("{nome}", c.nome)
                                         titulo = titulo.replace("{valor}", Number(c.preco).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))
-                                        titulo = titulo.replace("{estoque}", c.estoque.length)
+                                        titulo = titulo.replace("{estoque}", estoqueLabel(c))
                                         let desc = dbp.get(`painel_select.select.desc`);
                                         desc = desc.replace("{nome}", c.nome)
                                         desc = desc.replace("{desc}", c.desc)
                                         desc = desc.replace("{valor}", Number(c.preco).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))
-                                        desc = desc.replace("{estoque}", c.estoque.length)
+                                        desc = desc.replace("{estoque}", estoqueLabel(c))
                                         actionrowselect.addOptions(
                                             {
                                                 label: `${titulo}`,
@@ -1204,12 +1243,12 @@ module.exports = {
                                         let titulo = dbp.get(`painel_select.select.text`);
                                         titulo = titulo.replace("{nome}", c.nome)
                                         titulo = titulo.replace("{valor}", Number(c.preco).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))
-                                        titulo = titulo.replace("{estoque}", c.estoque.length)
+                                        titulo = titulo.replace("{estoque}", estoqueLabel(c))
                                         let desc = dbp.get(`painel_select.select.desc`);
                                         desc = desc.replace("{nome}", c.nome)
                                         desc = desc.replace("{desc}", c.desc)
                                         desc = desc.replace("{valor}", Number(c.preco).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))
-                                        desc = desc.replace("{estoque}", c.estoque.length)
+                                        desc = desc.replace("{estoque}", estoqueLabel(c))
                                         actionrowselect.addOptions(
                                             {
                                                 label: `${titulo}`,
@@ -2356,7 +2395,7 @@ module.exports = {
                 let produto = ""
 
                 await pd.produtos.slice(0, 10).map((entry, index) => {
-                    produto += `> **Nome:** \`${entry.nome}\`. **Estoque:** \`${entry.estoque.length}\`. **Valor:** \`R$${Number(entry.preco).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}\`\n`;
+                    produto += `> **Nome:** \`${entry.nome}\`. **Estoque:** \`${estoqueLabel(entry)}\`. **Valor:** \`R$${Number(entry.preco).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}\`\n`;
                 });
 
                 const embed = new EmbedBuilder()
@@ -2391,7 +2430,7 @@ module.exports = {
                     actionrowselect.addOptions(
                         {
                             label: `Nome: ${entry.nome}`,
-                            description: `Valor: R$${Number(entry.preco).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}, Estoque: ${entry.estoque.length}`,
+                            description: `Valor: R$${Number(entry.preco).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}, Estoque: ${estoqueLabel(entry)}`,
                             emoji: emjcai,
                             value: `${id}_${entry.nome}`
                         }
@@ -2596,6 +2635,11 @@ module.exports = {
                         {
                             name: `Preço:`,
                             value: `R$${Number(pdd.preco).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+                            inline: true
+                        },
+                        {
+                            name: `Estoque:`,
+                            value: `${estoqueLabel(pdd)}`,
                             inline: true
                         },
                     )
@@ -2881,6 +2925,10 @@ module.exports = {
                     interaction.reply({ content: `${dbe.get(`13`)} | Produto não encontrado.`, ephemeral: true })
                     return;
                 }
+                if (estoqueInfinito(pdd)) {
+                    interaction.reply({ content: `${dbe.get(`16`)} | Este produto está com **estoque infinito**. Conteúdo entregue:\n\`\`\`${String(pdd.entregaInfinito || "Não definido").slice(0, 1500)}\`\`\``, ephemeral: true })
+                    return
+                }
                 if (pd.produtos[index].estoque.length <= 0) {
                     interaction.reply({ content: `${dbe.get(`2`)} | Produto sem estoque!`, ephemeral: true })
                     return
@@ -2943,6 +2991,10 @@ module.exports = {
                     interaction.reply({ content: `${dbe.get(`13`)} | Produto não encontrado.`, ephemeral: true })
                     return;
                 }
+                if (estoqueInfinito(pdd)) {
+                    interaction.reply({ content: `${dbe.get(`16`)} | Este produto está com **estoque infinito**. Conteúdo entregue:\n\`\`\`${String(pdd.entregaInfinito || "Não definido").slice(0, 1500)}\`\`\``, ephemeral: true })
+                    return
+                }
                 if (pd.produtos[index].estoque.length <= 0) {
                     interaction.reply({ content: `${dbe.get(`2`)} | Produto sem estoque!`, ephemeral: true })
                     return
@@ -3000,6 +3052,11 @@ module.exports = {
                             .setCustomId(`${id}_${nome}_configpd_pd_addestoque_fantasma`)
                             .setLabel(`Estoque Fantasma`)
                             .setEmoji(emjfan),
+                        new ButtonBuilder()
+                            .setStyle(2)
+                            .setCustomId(`${id}_${nome}_configpd_pd_addestoque_infinito`)
+                            .setLabel(`Estoque Infinito`)
+                            .setEmoji(dbep.get(`16`)),
 
                     )
                 const row2 = new ActionRowBuilder()
@@ -3016,6 +3073,59 @@ module.exports = {
                             .setEmoji(emjvol)
                     )
                 interaction.update({ embeds: [embed], components: [row, row2] })
+            }
+            if (customId.endsWith("_configpd_pd_addestoque_infinito")) {
+                const pd = db.get(`${id}`)
+                const pdd = pd.produtos.find(a => a.nome === nome);
+                if (!pdd) {
+                    interaction.reply({ content: `${dbe.get(`13`)} | Produto não encontrado.`, ephemeral: true })
+                    return;
+                }
+                return interaction.update(montarTelaEstoqueInfinito(interaction, id, nome))
+            }
+            if (customId.endsWith("_configpd_pd_addestoque_infinito_toggle")) {
+                const pd = db.get(`${id}`)
+                const pdd = pd.produtos.find(a => a.nome === nome);
+                if (!pdd) {
+                    interaction.reply({ content: `${dbe.get(`13`)} | Produto não encontrado.`, ephemeral: true })
+                    return;
+                }
+                if (!estoqueInfinito(pdd) && !String(pdd.entregaInfinito || "").trim()) {
+                    return interaction.reply({ content: `${dbe.get(`13`)} | Defina o texto/link da entrega antes de ativar!`, ephemeral: true })
+                }
+                pdd.infinito = !estoqueInfinito(pdd)
+                db.set(`${id}`, pd)
+
+                const x = db.get(`${id}`)
+                if (interaction.guild.channels.cache.get(x.idchannel)) updateEspecifico(interaction, x)
+
+                await interaction.update(montarTelaEstoqueInfinito(interaction, id, nome))
+                return interaction.followUp({ content: `${dbe.get(`6`)} | Estoque infinito ${pdd.infinito ? "ativado" : "desativado"}!`, ephemeral: true }).catch(() => {})
+            }
+            if (customId.endsWith("_configpd_pd_addestoque_infinito_editar")) {
+                const pd = db.get(`${id}`)
+                const pdd = pd.produtos.find(a => a.nome === nome);
+                if (!pdd) {
+                    interaction.reply({ content: `${dbe.get(`13`)} | Produto não encontrado.`, ephemeral: true })
+                    return;
+                }
+                const modal = new ModalBuilder()
+                    .setTitle("Estoque Infinito")
+                    .setCustomId(`${id}_${nome}_modal_configpd_pd_addestoque_infinito`)
+                    .addComponents(
+                        new ActionRowBuilder()
+                            .addComponents(
+                                new TextInputBuilder()
+                                    .setStyle(2)
+                                    .setCustomId("text1")
+                                    .setLabel("Link/Texto entregue a todos os compradores")
+                                    .setPlaceholder("Ex: https://drive.google.com/... ou instruções de entrega")
+                                    .setRequired(true)
+                                    .setMaxLength(4000)
+                                    .setValue(String(pdd.entregaInfinito || "").slice(0, 4000))
+                            )
+                    )
+                return interaction.showModal(modal)
             }
             if (customId.endsWith("_configpd_pd_addestoque_limpar")) {
                 const pd = db.get(`${id}`)
@@ -3174,7 +3284,8 @@ module.exports = {
                 const row = new ActionRowBuilder().addComponents(
                     new ButtonBuilder().setStyle(2).setCustomId(`${id}_${nome}_configpd_pd_addestoque_umporum`).setLabel(`Adicionar`).setEmoji(dbep.get(`20`)),
                     new ButtonBuilder().setStyle(2).setCustomId(`${id}_${nome}_configpd_pd_addestoque_txt`).setLabel(`Enviar TxT`).setEmoji(dbep.get(`30`)),
-                    new ButtonBuilder().setStyle(2).setCustomId(`${id}_${nome}_configpd_pd_addestoque_fantasma`).setLabel(`Estoque Fantasma`).setEmoji(dbep.get(`8`))
+                    new ButtonBuilder().setStyle(2).setCustomId(`${id}_${nome}_configpd_pd_addestoque_fantasma`).setLabel(`Estoque Fantasma`).setEmoji(dbep.get(`8`)),
+                    new ButtonBuilder().setStyle(2).setCustomId(`${id}_${nome}_configpd_pd_addestoque_infinito`).setLabel(`Estoque Infinito`).setEmoji(dbep.get(`16`))
                 );
                 const row2 = new ActionRowBuilder().addComponents(
                     new ButtonBuilder().setStyle(4).setCustomId(`${id}_${nome}_configpd_pd_addestoque_limpar`).setLabel(`Limpar Estoque`).setEmoji(dbep.get(`23`)),
@@ -3522,6 +3633,11 @@ module.exports = {
                             value: `R$${Number(pdd.preco).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
                             inline: true
                         },
+                        {
+                            name: `Estoque:`,
+                            value: `${estoqueLabel(pdd)}`,
+                            inline: true
+                        },
                     )
                     .setThumbnail(interaction.guild.iconURL({ dynamic: true }))
                     .setTimestamp()
@@ -3828,6 +3944,29 @@ module.exports = {
                     return;
                 }
             }
+            if (customId.endsWith("_modal_configpd_pd_addestoque_infinito")) {
+                const pd = db.get(`${id}`)
+                const pdd = pd.produtos.find(a => a.nome === nome);
+                if (!pdd) {
+                    interaction.reply({ content: `${dbe.get(`13`)} | Produto não encontrado.`, ephemeral: true })
+                    return;
+                }
+
+                const texto = String(interaction.fields.getTextInputValue("text1") || "").trim()
+                if (!texto) {
+                    return interaction.reply({ content: `${dbe.get(`13`)} | Informe um link ou texto para a entrega!`, ephemeral: true })
+                }
+
+                pdd.entregaInfinito = texto
+                pdd.infinito = true
+                db.set(`${id}`, pd)
+
+                const x = db.get(`${id}`)
+                if (interaction.guild.channels.cache.get(x.idchannel)) updateEspecifico(interaction, x)
+
+                await interaction.update(montarTelaEstoqueInfinito(interaction, id, nome))
+                return interaction.followUp({ content: `${dbe.get(`6`)} | Texto salvo e estoque infinito ativado!`, ephemeral: true }).catch(() => {})
+            }
             if (customId.endsWith("_modal_configpd_pd_addestoque_fantasma")) {
                 const pd = db.get(`${id}`)
 
@@ -3955,6 +4094,11 @@ module.exports = {
                             .setCustomId(`${id}_${nome}_configpd_pd_addestoque_fantasma`)
                             .setLabel(`Estoque Fantasma`)
                             .setEmoji(emjfan),
+                        new ButtonBuilder()
+                            .setStyle(2)
+                            .setCustomId(`${id}_${nome}_configpd_pd_addestoque_infinito`)
+                            .setLabel(`Estoque Infinito`)
+                            .setEmoji(dbep.get(`16`)),
 
                     )
                 const row2 = new ActionRowBuilder()
@@ -4080,6 +4224,11 @@ module.exports = {
                             value: `R$${Number(pdd.preco).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
                             inline: true
                         },
+                        {
+                            name: `Estoque:`,
+                            value: `${estoqueLabel(pdd)}`,
+                            inline: true
+                        },
                     )
                     .setThumbnail(interaction.guild.iconURL({ dynamic: true }))
                     .setTimestamp()
@@ -4193,6 +4342,11 @@ module.exports = {
                             value: `R$${Number(pdd.preco).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
                             inline: true
                         },
+                        {
+                            name: `Estoque:`,
+                            value: `${estoqueLabel(pdd)}`,
+                            inline: true
+                        },
                     )
                     .setThumbnail(interaction.guild.iconURL({ dynamic: true }))
                     .setTimestamp()
@@ -4265,7 +4419,7 @@ module.exports = {
                 let produto = ""
 
                 await pd.produtos.slice(0, 10).map((entry, index) => {
-                    produto += `> **Nome:** \`${entry.nome}\`. **Estoque:** \`${entry.estoque.length}\`. **Valor:** \`R$${Number(entry.preco).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}\`\n`;
+                    produto += `> **Nome:** \`${entry.nome}\`. **Estoque:** \`${estoqueLabel(entry)}\`. **Valor:** \`R$${Number(entry.preco).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}\`\n`;
                 });
                 const embed = new EmbedBuilder()
                     .setAuthor({ name: "Configurando Produto", iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
@@ -4299,7 +4453,7 @@ module.exports = {
                     actionrowselect.addOptions(
                         {
                             label: `Nome: ${entry.nome}`,
-                            description: `Valor: R$${entry.preco}, Estoque: ${entry.estoque.length}`,
+                            description: `Valor: R$${entry.preco}, Estoque: ${estoqueLabel(entry)}`,
                             emoji: emjcai,
                             value: `${id}_${entry.nome}`
                         }
@@ -4383,7 +4537,7 @@ module.exports = {
                 let produto = ""
 
                 await pd.produtos.slice(0, 10).map((entry, index) => {
-                    produto += `> **Nome:** \`${entry.nome}\`. **Estoque:** \`${entry.estoque.length}\`. **Valor:** \`R$${Number(entry.preco).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}\`\n`;
+                    produto += `> **Nome:** \`${entry.nome}\`. **Estoque:** \`${estoqueLabel(entry)}\`. **Valor:** \`R$${Number(entry.preco).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}\`\n`;
                 });
                 const embed = new EmbedBuilder()
                     .setAuthor({ name: "Configurando Produto", iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
@@ -4417,7 +4571,7 @@ module.exports = {
                     actionrowselect.addOptions(
                         {
                             label: `Nome: ${entry.nome}`,
-                            description: `Valor: R$${entry.preco}, Estoque: ${entry.estoque.length}`,
+                            description: `Valor: R$${entry.preco}, Estoque: ${estoqueLabel(entry)}`,
                             emoji: emjcai,
                             value: `${id}_${entry.nome}`
                         }

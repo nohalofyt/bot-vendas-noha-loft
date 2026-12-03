@@ -11,6 +11,7 @@ const DbCupons = new JsonDatabase({ databasePath: "./json/cupons.json" })
 
 const { enviarProduto } = require("../../Functions/CarrinhoAprovado")
 const Pagamentos = require("../../Functions/Pagamentos")
+const { estoqueInfinito, estoqueLabel } = require("../../Functions/Estoque")
 
 const ERRO = () => `${dbe.get("13")} | Ocorreu um erro ao processar essa ação.`
 
@@ -47,7 +48,7 @@ function embedCarrinho(interaction, produto) {
         .addFields(
             { name: "Detalhes do Carrinho:", value: `\`${dc.get(`${interaction.channel.id}.quantidade`)}x\` __${produto.nome}__ | ${textoValor(produto, interaction.channel.id)}` },
             { name: "Valor Unidade:", value: `R$${formatarValor(produto.preco)}`, inline: true },
-            { name: "Estoque:", value: `${produto.estoque.length}`, inline: true }
+            { name: "Estoque:", value: `${estoqueLabel(produto)}`, inline: true }
         )
         .setThumbnail(interaction.guild.iconURL({}))
 }
@@ -410,7 +411,7 @@ module.exports = {
                     if (!Number.isInteger(qtd) || qtd <= 0) {
                         return replyErro(interaction, `${dbe.get("13")} | Quantidade inválida! Informe um número inteiro maior que zero.`)
                     }
-                    if (produto.estoque.length < qtd) {
+                    if (!estoqueInfinito(produto) && produto.estoque.length < qtd) {
                         return replyErro(interaction, `${dbe.get("13")} | Quantidade inválida! Temos apenas **${produto.estoque.length}** em estoque.`)
                     }
 

@@ -4,7 +4,7 @@ const dbc = new JsonDatabase({ databasePath: "./json/botconfig.json" })
 
 // Banner fixo do painel principal — de propósito não vem do configGlob.json e
 // não tem botão pra trocar por dentro do bot, pra ninguém conseguir alterar.
-const BANNER_PAINEL = "https://i.pinimg.com/736x/18/c2/08/18c208d61ce5881c38513acbd74a0c23.jpg"
+const BANNER_PAINEL = "https://i.pinimg.com/1200x/ad/1f/c7/ad1fc7ab1980da60be534aeb9cb5f69f.jpg"
 
 function saudacao() {
     const hora = new Date().getHours()

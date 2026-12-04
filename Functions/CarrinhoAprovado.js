@@ -312,20 +312,25 @@ async function enviarProduto(interaction, doc, banco, metodo) {
         }
     }, 1000 * 120)
 
-    setTimeout(() => interaction.channel.delete().catch(() => {}), 1000 * 30)
-
     const x = db.get(`${painel}`) || { idchannel: canalId, idmsg: "", thumb: interaction.guild.iconURL({}) }
     if (db.get(`${painel}`)) await updateEspecifico(interaction, x).catch(error => console.error("[enviarProduto] Falha ao atualizar o painel:", error))
 
+    // Canal público de entregas — embed estilo "Compra Realizada".
+    const emj = (db, k) => (db.get ? db.get(k) : null) || ""
     const embedPublic = new EmbedBuilder()
-        .setAuthor({ name: "💸 Venda Aprovada", iconURL: cliente?.displayAvatarURL({}) || interaction.user.displayAvatarURL({}) })
-        .setColor(dbc.get("color"))
+        .setAuthor({ name: `${emj(dbe, "6")} Compra Realizada`.trim(), iconURL: cliente?.displayAvatarURL({}) || interaction.user.displayAvatarURL({}) })
+        .setColor("Green")
         .setTimestamp()
         .setFooter({ text: `${interaction.guild.name}`, iconURL: interaction.guild.iconURL({}) })
-        .setDescription(`O cliente \`${cliente?.user?.username || interaction.user.username}\` realizou uma compra!`)
+        .setDescription(`${emj(dbep, "4")} Obrigado pela compra! Pagamento **confirmado** e produto **entregue**.`.trim())
         .addFields(
-            { name: "Detalhes do carrinho:", value: `\`${produto.nome} ${carrinho.quantidade}x | R$${await formatValor(valor)} \`` },
-            { name: "Data / Horário:", value: `<t:${Math.floor(new Date() / 1000)}:f> (<t:${~~(new Date() / 1000)}:R>)`, inline: false }
+            { name: `${emj(dbep, "23")} Produto`.trim(), value: `\`${produto.nome}\` x${carrinho.quantidade || 1}`, inline: true },
+            { name: `${emj(dbe, "3")} Valor`.trim(), value: `R$${await formatValor(valor)}`, inline: true },
+            { name: `${emj(dbep, "31")} Comprador`.trim(), value: `\`${cliente?.user?.username || interaction.user.username}\``, inline: true },
+            { name: `${emj(dbep, "34")} ID da compra`.trim(), value: `\`${canalId}\``, inline: true },
+            { name: `${emj(dbep, "9")} Método de pagamento`.trim(), value: `Pix · ${Pagamentos.getNome(gateway)}`, inline: true },
+            { name: `${emj(dbep, "17")} Banco`.trim(), value: `\`${banco || "não informado"}\``, inline: true },
+            { name: `${emj(dbep, "34")} Data / Horário`.trim(), value: `<t:${Math.floor(new Date() / 1000)}:f> (<t:${~~(new Date() / 1000)}:R>)`, inline: false }
         )
     embedPublic.setThumbnail(x.thumb || cliente?.displayAvatarURL({}) || interaction.user.displayAvatarURL({}))
 
@@ -337,7 +342,9 @@ async function enviarProduto(interaction, doc, banco, metodo) {
                 .setURL(`https://discord.com/channels/${interaction.guild.id}/${x.idchannel}/${x.idmsg}`)
         )
 
-    const vendasPublic = interaction.guild.channels.cache.get(dbc.get("canais.vendas_public"))
+    const vendasPublic = interaction.guild.channels.cache.get(
+        dbc.get("canais.vendas_public") || dbc.get("canais.entregas") || dbc.get("canais.entregas_publicas")
+    )
     if (vendasPublic) vendasPublic.send({ embeds: [embedPublic], components: [row] }).catch(() => {})
 
     const embedentrega = new EmbedBuilder()
@@ -365,8 +372,10 @@ async function enviarProduto(interaction, doc, banco, metodo) {
     if (usarArquivo) opcoesEntrega.files = [arquivo]
 
     if (!cliente) {
-        await interaction.channel.send({ content: "⚠️ Cliente não encontrado no servidor. Entrega enviada abaixo.", embeds: [embedentrega] }).catch(() => {})
+        await interaction.channel.send({ content: `${dbe.get("2")} Cliente não encontrado no servidor. Entrega enviada abaixo.`, embeds: [embedentrega] }).catch(() => {})
         if (usarArquivo) await interaction.channel.send({ files: [arquivo] }).catch(() => {})
+        // Sem membro no servidor → entrega no carrinho; fecha em 5 minutos.
+        setTimeout(() => interaction.channel.delete().catch(() => {}), 1000 * 60 * 5)
         return
     }
 
@@ -450,24 +459,32 @@ async function enviarProduto(interaction, doc, banco, metodo) {
             if (usarArquivo) opcoesLog.files = [arquivo]
             await logspriv.send(opcoesLog).catch(() => {})
         }
+
+        // PV entregue com sucesso → fecha o carrinho em 30s.
+        setTimeout(() => interaction.channel.delete().catch(() => {}), 1000 * 30)
     }).catch(async () => {
+        // PV fechado/privado → avisa o que não pôde ser enviado no PV e manda no carrinho mesmo.
         const embed = new EmbedBuilder()
-            .setAuthor({ name: "✅ Carrinho aprovado!", iconURL: cliente.displayAvatarURL({}) })
+            .setAuthor({ name: `${dbe.get("2")} Não consegui enviar no PV`, iconURL: cliente.displayAvatarURL({}) })
             .setColor(dbc.get("color"))
             .setTimestamp()
             .setFooter({ text: `${interaction.guild.name}`, iconURL: interaction.guild.iconURL({}) })
-            .setDescription(`Olá ${cliente} <:nl_wave:1577490782947123200>.\n- Seu carrinho foi aprovado! A DM estava fechada, então a entrega está abaixo.`)
+            .setDescription(`Olá ${cliente} <:nl_wave:1577490782947123200>.\n- Seu carrinho foi aprovado!\n- ${dbe.get("2")} Não consegui te enviar no **privado (PV)** (DM fechada/privada). O que não pôde ser enviado no PV está **abaixo**. Este canal fecha em **5 minutos**.`)
             .addFields(
-                { name: "Detalhes do carrinho:", value: `\`${produto.nome} ${carrinho.quantidade}x | R$${await formatValor(valor)} \`` }
+                { name: "Detalhes do carrinho:", value: `\`${carrinho.quantidade}x\` __${produto.nome}__ | R$${await formatValor(valor)}` },
+                { name: `${dbe.get("6")} Não enviado no PV`, value: `${usarArquivo ? "**Produtos no arquivo abaixo.**" : `${conteudo}`}`.slice(0, 1024) || "ver arquivo abaixo" }
             )
             .setThumbnail(interaction.guild.iconURL({}))
 
-        await interaction.channel.send({ embeds: [embed], content: "" }).catch(() => {})
+        await interaction.channel.send({ embeds: [embed], content: `${cliente} ${dbe.get("2")}` }).catch(() => {})
         if (usarArquivo) {
             await interaction.channel.send({ content: `**${dbe.get("2")} Sua DM estava fechada, então enviei os produtos aqui mesmo.**`, files: [arquivo] }).catch(() => {})
         } else {
             await interaction.channel.send({ content: `**${dbe.get("2")} Sua DM estava fechada, então enviei os produtos aqui mesmo.**\n\n${conteudo}` }).catch(() => {})
         }
+
+        // DM fechada → entrega no carrinho; fecha em 5 minutos.
+        setTimeout(() => interaction.channel.delete().catch(() => {}), 1000 * 60 * 5)
     })
 }
 

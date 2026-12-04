@@ -10,6 +10,7 @@ const dbep = new JsonDatabase({ databasePath: "./json/emojisGlob.json"})
 const { verificarAutoRepost } = require("../../Functions/AutoRepost")
 const { verificarEstoqueBaixo } = require("../../Functions/RestockAlert")
 const { verificarSorteios } = require("../../Functions/Sorteios")
+const { reconciliarPagamentos } = require("../../Functions/ReconciliarPagamentos")
 module.exports = {
     name: "clientReady",
     once: true,
@@ -69,6 +70,13 @@ module.exports = {
             }
             } catch (error) {
                 console.error("[hierarquia] Erro no loop de cargos:", error)
+            }
+
+            // Reconciliar pagamentos aprovados (nunca deixar carrinho pago fechado por inatividade)
+            try {
+                await reconciliarPagamentos(client)
+            } catch (error) {
+                console.error("[reconciliar] Erro no loop de reconciliação de pagamentos:", error)
             }
 
             // Auto Repost

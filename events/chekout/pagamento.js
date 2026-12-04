@@ -66,6 +66,47 @@ async function fecharPorInatividade(interaction) {
     const canalId = interaction.channel.id
     if (dc.get(`${canalId}.status`) !== "esperando2") return
 
+    // Nunca fechar carrinho pago: re-consulta o gateway ANTES de encerrar por inatividade.
+    // Se estiver pago, libera a entrega em vez de fechar. (Cobre polling que falhou/perdeu.)
+    try {
+        const metodo = dc.get(`${canalId}.gateway`) || Pagamentos.getMetodo()
+        const gatewayId = dc.get(`${canalId}.gateway_id`)
+
+        if (gatewayId && metodo !== "nubank") {
+            if (metodo === "kavropay") {
+                const status = await KavroPay.consultarStatus(gatewayId).catch(() => null)
+                if (KavroPay.estaPago(status)) {
+                    const cobranca = await KavroPay.consultarCobranca(gatewayId).catch(() => null)
+                    const banco = bancoPorEndToEnd(cobranca?.end_to_end_id || cobranca?.endToEndId) || "Pix (KavroPay)"
+                    await liberarEntrega(interaction, { ...cobranca, id: gatewayId }, banco, metodo)
+                    return
+                }
+            } else if (metodo === "mercadopago") {
+                try {
+                    const { MercadoPagoConfig, Payment } = require("mercadopago")
+                    const client = new MercadoPagoConfig({ accessToken: `${dbc.get("pagamentos.acess_token")}` })
+                    const doc = await new Payment(client).get({ id: gatewayId }).catch(() => null)
+                    if (doc?.status === "approved") {
+                        const banco = doc?.point_of_interaction?.transaction_data?.bank_info?.payer?.long_name || "Banco não informado"
+                        if (bancoBloqueado(banco)) {
+                            await bloquearBanco(interaction, { data: doc }, banco)
+                            return
+                        }
+                        await liberarEntrega(interaction, { data: doc }, banco, metodo)
+                        return
+                    }
+                } catch (error) {
+                    console.warn("[inatividade] Falha ao reconsultar Mercado Pago:", error?.message || error)
+                }
+            }
+        }
+    } catch (error) {
+        console.error("[inatividade] Erro ao reconsultar pagamento antes de fechar:", error?.message || error)
+    }
+
+    // Re-checa o status (a reconsulta acima pode ter aprovado o carrinho).
+    if (dc.get(`${canalId}.status`) !== "esperando2") return
+
     dc.set(`${canalId}.status`, "inatividade")
     pararPolling(canalId)
 
@@ -384,6 +425,11 @@ async function iniciarPagamento(interaction) {
 
 module.exports = {
     name: "interactionCreate",
+    // Exposto para reconciliação periódica (recuperar pagamentos se polling se perder, ex.: restart).
+    liberarEntrega,
+    pararPolling,
+    bancoBloqueado,
+    bancoPorEndToEnd,
     run: async (interaction) => {
         if (!interaction.isButton() || !interaction.customId.endsWith("_pagarpix")) return
 

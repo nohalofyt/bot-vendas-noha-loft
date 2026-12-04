@@ -72,8 +72,12 @@ async function criarCobranca({ valor, descricao, externalId, cliente } = {}) {
 async function consultarStatus(id) {
     if (!id) throw new Error("ID da cobrança KavroPay não informado.")
 
+    // Endpoint de "Status Unificado" da KavroPay: GET /v1/status?idtransaction={id}
+    // (NÃO existe GET /v1/charges/{id}/status). Aceita id da cobrança, externalId
+    // ou id bancário. Retorna { id, status } leve para polling. status "paid" = pago.
     try {
-        const resposta = await axios.get(`${BASE_URL}/charges/${encodeURIComponent(id)}/status`, {
+        const resposta = await axios.get(`${BASE_URL}/status`, {
+            params: { idtransaction: String(id) },
             headers: headers(),
             timeout: 15000,
         })
@@ -103,8 +107,19 @@ function statusNormalizado(dados) {
 
 function estaPago(dados) {
     if (!dados) return false
-    if (dados.paid === true) return true
-    return ["paid", "confirmed", "approved", "completed"].includes(statusNormalizado(dados))
+
+    // Aceita payload aninhado (data / charge / payment) além do formato leve { id, status }.
+    const fontes = [dados]
+    for (const chave of ["data", "charge", "payment", "transaction"]) {
+        if (dados && typeof dados[chave] === "object" && dados[chave] !== null) fontes.push(dados[chave])
+    }
+
+    for (const f of fontes) {
+        if (f.paid === true || f.paid_out === true) return true
+        if (["paid", "confirmed", "approved", "completed", "paid_out"].includes(statusNormalizado(f))) return true
+    }
+
+    return false
 }
 
 function estaExpirado(dados) {

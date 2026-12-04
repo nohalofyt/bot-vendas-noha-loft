@@ -230,6 +230,16 @@ function montarTelaProdutos(interaction, id, pd) {
     return { embeds: [embed], components: [select, row] }
 }
 
+// Trunca texto pra não estourar limites do embed (name <=256, value <=1024)
+// sem quebrar par surrogate (emojis compostos) no meio.
+function truncarCampo(texto, max = 1024) {
+    let s = String(texto ?? "")
+    if (s.length <= max) return s
+    let t = s.slice(0, max - 1)
+    if (/[\uD800-\uDBFF]$/.test(t)) t = t.slice(0, -1)
+    return t + "…"
+}
+
 module.exports = {
     name: "interactionCreate",
     run: async (interaction, client) => {
@@ -2039,7 +2049,7 @@ module.exports = {
                     },
                     {
                         name: `Descrição:`,
-                        value: `${pd.desc}`,
+                        value: truncarCampo(`${pd.desc ?? ""}`, 1024),
                         inline: true
                     },
                 )
@@ -2322,7 +2332,7 @@ module.exports = {
                     },
                     {
                         name: `Descrição:`,
-                        value: `${pd.desc}`,
+                        value: truncarCampo(`${pd.desc ?? ""}`, 1024),
                         inline: true
                     },
                 )
@@ -2415,7 +2425,7 @@ module.exports = {
                         },
                         {
                             name: `Descrição:`,
-                            value: `${pd.desc}`,
+                            value: truncarCampo(`${pd.desc ?? ""}`, 1024),
                             inline: true
                         },
                     )
@@ -5216,7 +5226,7 @@ module.exports = {
                         },
                         {
                             name: `Descrição:`,
-                            value: `${pd.desc}`,
+                            value: truncarCampo(`${pd.desc ?? ""}`, 1024),
                             inline: true
                         },
                     )

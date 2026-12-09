@@ -1,7 +1,7 @@
 {
   "name": "bot-vendas-noha-loft",
   "version": "1.9.0",
-  "description": "",
+  "description": "Bot de vendas para Discord com painel, carrinho e pagamentos Pix",
   "main": "index.js",
   "license": "ISC",
   "dependencies": {
@@ -10,6 +10,5 @@
     "mercadopago": "^2.13.0",
     "qrcode": "^1.5.4",
     "wio.db": "^4.0.22"
-  },
-  "private": true
+  }
 }

@@ -26,7 +26,7 @@ function getMetodo() {
     if (normalizar(dbc.get("pagamentos.sistema_nubank")) === "on") return "nubank"
     if (normalizar(dbc.get("pagamentos.sistema_semiauto")) === "on") return "nubank"
 
-    // Nada configurado ainda: usa Mercado Pago se já existir token, senão Pix manual.
+    // Nada configurado ainda: usa Mercado Pago se j? existir token, sen?o Pix semi-manual.
     if (dbc.get("pagamentos.acess_token")) return "mercadopago"
 
     return "nubank"

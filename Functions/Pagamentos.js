@@ -3,13 +3,12 @@ const dbc = new JsonDatabase({ databasePath: "./json/botconfig.json" })
 
 /**
  * Fonte única de verdade sobre qual gateway está ativo.
- * Antes o bot checava flags diferentes em arquivos diferentes
- * (saldo.json, botconfig.json), o que deixava o checkout inconsistente.
  */
 const METODOS = {
     mercadopago: { nome: "Mercado Pago", emoji: "16" },
     kavropay: { nome: "KavroPay", emoji: "9" },
     nubank: { nome: "Nubank (Pix manual)", emoji: "17" },
+    imap: { nome: "Pix automático (IMAP)", emoji: "32" },
 }
 
 function normalizar(valor) {
@@ -23,6 +22,7 @@ function getMetodo() {
     // Migração automática das flags antigas
     if (normalizar(dbc.get("pagamentos.sistema_auto")) === "on") return "mercadopago"
     if (normalizar(dbc.get("pagamentos.sistema_kavropay")) === "on") return "kavropay"
+    if (normalizar(dbc.get("pagamentos.sistema_imap")) === "on") return "imap"
     if (normalizar(dbc.get("pagamentos.sistema_nubank")) === "on") return "nubank"
     if (normalizar(dbc.get("pagamentos.sistema_semiauto")) === "on") return "nubank"
 
@@ -41,6 +41,7 @@ function setMetodo(metodo) {
     dbc.set("pagamentos.sistema_kavropay", m === "kavropay" ? "ON" : "OFF")
     dbc.set("pagamentos.sistema_nubank", m === "nubank" ? "ON" : "OFF")
     dbc.set("pagamentos.sistema_semiauto", m === "nubank" ? "ON" : "OFF")
+    dbc.set("pagamentos.sistema_imap", m === "imap" ? "ON" : "OFF")
 
     // Gateways removidos: limpa as flags para não ficarem sujando o botconfig.
     for (const chave of ["sistema_efi", "sistema_bearpay", "sistema_promissepay"]) {
@@ -55,9 +56,13 @@ function getNome(metodo = getMetodo()) {
 }
 
 function sistemaLigado() {
-    // Só bloqueia quando o admin desliga explicitamente. Antes o valor padrão
-    // (undefined) já permitia vendas e o checkout não pode quebrar em produção.
+    // Só bloqueia quando o admin desliga explicitamente.
     return normalizar(dbc.get("pagamentos.sistema")) !== "off"
+}
+
+function isAutomatico(metodo = getMetodo()) {
+    const m = normalizar(metodo)
+    return m === "mercadopago" || m === "kavropay" || m === "imap"
 }
 
 module.exports = {
@@ -66,4 +71,5 @@ module.exports = {
     setMetodo,
     getNome,
     sistemaLigado,
+    isAutomatico,
 }

@@ -137,7 +137,7 @@ module.exports = {
                         .setColor(dbc.get(`color`))
                         .setTimestamp()
                         .setFooter({ text: `${interaction.guild.name}`, iconURL: interaction.guild.iconURL({})})
-                        .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Gerencie a sua compra do produto **${produto.nome}** como desejar.`)
+                        .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Gerencie a sua compra do produto **${produto.nome}** como desejar.`)
                         .addFields(
                             { name: `Detalhes do Carrinho:`, value: `\`1x\` __${produto.nome}__ | R$${Number(produto.preco).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` },
                             { name: `Valor Unidade:`, value: `R$${Number(produto.preco).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, inline:true },
@@ -204,7 +204,7 @@ module.exports = {
                                             const embeda = new EmbedBuilder()
                                             .setAuthor({ name: `🛒 Carrinho fechado!`, iconURL: interaction.user.displayAvatarURL({})})
                                             .setColor("Red")
-                                            .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Seu carrinho foi fechado por inatividade!`)
+                                            .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Seu carrinho foi fechado por inatividade!`)
                                             .setThumbnail(interaction.user.displayAvatarURL({}))
                                             .setFooter({ text: `${interaction.guild.name}`, iconURL: interaction.guild.iconURL({})})
                                             .setTimestamp()
@@ -341,7 +341,7 @@ module.exports = {
                             .setColor(dbc.get(`color`))
                             .setTimestamp()
                             .setFooter({ text: `${interaction.guild.name}`, iconURL: interaction.guild.iconURL({})})
-                            .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Gerencie a sua compra do produto **${produto.nome}** como desejar.`)
+                            .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Gerencie a sua compra do produto **${produto.nome}** como desejar.`)
                             .addFields(
                                 { name: `Detalhes do Carrinho:`, value: `\`1x\` __${produto.nome}__ | R$${Number(produto.preco).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` },
                                 { name: `Valor Unidade:`, value: `R$${Number(produto.preco).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, inline:true },
@@ -413,7 +413,7 @@ module.exports = {
                                                 const embeda = new EmbedBuilder()
                                                 .setAuthor({ name: `🛒 Carrinho fechado!`, iconURL: interaction.user.displayAvatarURL({})})
                                                 .setColor("Red")
-                                                .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Seu carrinho foi fechado por inatividade!`)
+                                                .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Seu carrinho foi fechado por inatividade!`)
                                                 .setThumbnail(interaction.user.displayAvatarURL({}))
                                                 .setFooter({ text: `${interaction.guild.name}`, iconURL: interaction.guild.iconURL({})})
                                                 .setTimestamp()
@@ -493,9 +493,9 @@ module.exports = {
       } catch (error) {
         console.error("[abrir-carrinho] Erro ao processar interação:", error)
         if (interaction.deferred && !interaction.replied) {
-            interaction.editReply({ content: "<:nl_close:1577490735438233793> Ocorreu um erro ao processar essa ação." }).catch(() => {})
+            interaction.editReply({ content: "<:nl_close:1583987671381057766> Ocorreu um erro ao processar essa ação." }).catch(() => {})
         } else if (!interaction.replied) {
-            interaction.reply({ content: "<:nl_close:1577490735438233793> Ocorreu um erro ao processar essa ação.", flags: MessageFlags.Ephemeral }).catch(() => {})
+            interaction.reply({ content: "<:nl_close:1583987671381057766> Ocorreu um erro ao processar essa ação.", flags: MessageFlags.Ephemeral }).catch(() => {})
         }
       }
     }

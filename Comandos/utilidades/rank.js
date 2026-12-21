@@ -61,22 +61,22 @@ module.exports = {
                 .addComponents(
                     new Discord.ButtonBuilder()
                     .setCustomId('primeiraPagina')
-                    .setEmoji('<:nl_prev_track:1577490767767797850>')
+                    .setEmoji('<:nl_prev_track:1583987968262152334>')
                     .setDisabled(page === 0)
                     .setStyle(2),
                     new Discord.ButtonBuilder()
                     .setCustomId('voltar')
-                    .setEmoji('<:nl_left_arrow:1577490750776680490>')
+                    .setEmoji('<:nl_left_arrow:1583987824842117271>')
                     .setDisabled(page === 0)
                     .setStyle(2),
                     new Discord.ButtonBuilder()
                     .setCustomId('proximo')
-                    .setEmoji('<:nl_right_arrow:1577490772259897416>')
+                    .setEmoji('<:nl_right_arrow:1583988024587321435>')
                     .setDisabled(page === Math.ceil(grana.length / pageSize) - 1)
                     .setStyle(2),
                     new Discord.ButtonBuilder()
                     .setCustomId('ultimaPagina')
-                    .setEmoji('<:nl_next_track:1577490757655339170>')
+                    .setEmoji('<:nl_next_track:1583987889547649024>')
                     .setDisabled(page === Math.ceil(grana.length / pageSize) - 1)
                     .setStyle(2),
                 );
@@ -145,22 +145,22 @@ module.exports = {
                 .addComponents(
                     new Discord.ButtonBuilder()
                     .setCustomId('primeiraPagina')
-                    .setEmoji('<:nl_prev_track:1577490767767797850>')
+                    .setEmoji('<:nl_prev_track:1583987968262152334>')
                     .setDisabled(page === 0)
                     .setStyle(2),
                     new Discord.ButtonBuilder()
                     .setCustomId('voltar')
-                    .setEmoji('<:nl_left_arrow:1577490750776680490>')
+                    .setEmoji('<:nl_left_arrow:1583987824842117271>')
                     .setDisabled(page === 0)
                     .setStyle(2),
                     new Discord.ButtonBuilder()
                     .setCustomId('proximo')
-                    .setEmoji('<:nl_right_arrow:1577490772259897416>')
+                    .setEmoji('<:nl_right_arrow:1583988024587321435>')
                     .setDisabled(page === Math.ceil(grana.length / pageSize) - 1)
                     .setStyle(2),
                     new Discord.ButtonBuilder()
                     .setCustomId('ultimaPagina')
-                    .setEmoji('<:nl_next_track:1577490757655339170>')
+                    .setEmoji('<:nl_next_track:1583987889547649024>')
                     .setDisabled(page === Math.ceil(grana.length / pageSize) - 1)
                     .setStyle(2),
                 );

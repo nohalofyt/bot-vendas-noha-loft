@@ -6,6 +6,7 @@ const dbc = new JsonDatabase({ databasePath: "./json/botconfig.json" })
 const KavroPay = require("./KavroPay")
 const Pagamentos = require("./Pagamentos")
 const { bloquearBanco } = require("./CarrinhoAprovado")
+const ImapPixMonitor = require("./ImapPixMonitor")
 
 /**
  * Reconciliação persistente: varre carrinhos "esperando2" e confirma quem já pagou.
@@ -29,7 +30,8 @@ async function reconciliarPagamentos(client) {
 
         const metodo = cart.gateway || Pagamentos.getMetodo()
         const gatewayId = cart.gateway_id
-        if (!gatewayId || metodo === "nubank") continue // Nubank = manual (aprovado por staff)
+        if (metodo === "nubank") continue // Nubank = manual (aprovado por staff)
+        if (!gatewayId && metodo !== "imap") continue
 
         // Já está aprovado em outro caminho
         if (String(cart.status).toLowerCase() === "aprovado") continue
@@ -51,7 +53,26 @@ async function reconciliarPagamentos(client) {
         } catch { continue }
 
         try {
-            if (metodo === "kavropay") {
+            if (metodo === "imap") {
+                const contarPendentesMesmoValor = (valor, ignorarCanalId) => {
+                    try {
+                        const all = dc.toJSON() || {}
+                        return Object.entries(all).filter(([id, c]) => {
+                            if (!c || id === ignorarCanalId) return false
+                            if (c.status !== "esperando2") return false
+                            if (String(c.gateway || "") !== "imap") return false
+                            return Math.abs(Number(c.valor) - Number(valor)) <= 0.009
+                        }).length
+                    } catch { return 0 }
+                }
+                const resultado = await ImapPixMonitor.confirmarPagamento(cart, {
+                    canalId,
+                    pendentesMesmoValor: contarPendentesMesmoValor(Number(cart.valor) || 0, canalId),
+                }).catch(() => null)
+                if (!resultado?.ok || !resultado.pix) continue
+                const banco = resultado.pix.bancoNome ? `Pix (${resultado.pix.bancoNome})` : "Pix (IMAP)"
+                await pagamentoEvent.liberarEntrega(interaction, { id: gatewayId, imap: resultado.pix }, banco, metodo)
+            } else if (metodo === "kavropay") {
                 const status = await KavroPay.consultarStatus(gatewayId).catch(() => null)
                 if (!KavroPay.estaPago(status)) continue
 

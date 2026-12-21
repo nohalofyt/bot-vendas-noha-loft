@@ -1,20 +1,20 @@
 const { ButtonStyle } = require("discord.js")
 
 const EMOJIS = Object.freeze({
-    success: "<:nl_check:1577490729633190059>",
-    error: "<:nl_warning:1577490783886639104>",
-    back: "<:nl_return:1577490771529965578>",
-    home: "<:nl_home:1577490741482225816>",
-    shop: "<:nl_shopping_bags:1577490777326751754>",
-    ticket: "<:nl_ticket:1577490781734834206>",
-    settings: "<:nl_settings:1577490773946142740>",
-    money: "<:nl_money_bag:1577490756891836526>",
-    chart: "<:nl_bar_chart:1577490726684598414>",
-    edit: "<:nl_pencil:1577490762189373512>",
-    publish: "<:nl_megaphone:1577490751217074310>",
-    delete: "<:nl_trash:1577490779629424760>",
-    lock: "<:nl_lock:1577490749954728117>",
-    user: "<:nl_user:1577490784746475700>",
+    success: "<:nl_check:1583987655501152431>",
+    error: "<:nl_warning:1583988134457122918>",
+    back: "<:nl_return:1583988016580399175>",
+    home: "<:nl_home:1583987768906743900>",
+    shop: "<:nl_shopping_bags:1583988058045423697>",
+    ticket: "<:nl_ticket:1583988089859080313>",
+    settings: "<:nl_settings:1583988049824583703>",
+    money: "<:nl_money_bag:1583987865510084618>",
+    chart: "<:nl_bar_chart:1583987631149293762>",
+    edit: "<:nl_pencil:1583987940655370270>",
+    publish: "<:nl_megaphone:1583987841510416464>",
+    delete: "<:nl_trash:1583988107059925049>",
+    lock: "<:nl_lock:1583987832886657024>",
+    user: "<:nl_user:1583988115230687383>",
 })
 
 function emoji(database, key, fallback) {

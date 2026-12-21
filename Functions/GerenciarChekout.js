@@ -40,7 +40,7 @@ async function paymentMP(interaction, msg, produto, valor) {
         const embed = new EmbedBuilder()
             .setAuthor({ name: "🛒 Carrinho criado!", iconURL: interaction.user.displayAvatarURL({}) })
             .setColor(dbc.get("color") || "Default")
-            .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>\n- Você abriu um carrinho!`)
+            .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>\n- Você abriu um carrinho!`)
             .addFields(
                 { name: "Detalhes do carrinho:", value: `\`${dc.get(`${interaction.channel.id}.quantidade`)}x\` __${produto.nome}__ | R$${await formatValor(valor)}` }
             )
@@ -101,7 +101,7 @@ async function paymentKavroPay(interaction, msg, produto, valor) {
         const embed = new EmbedBuilder()
             .setAuthor({ name: "🛒 Carrinho criado!", iconURL: interaction.user.displayAvatarURL({}) })
             .setColor(dbc.get("color") || "Default")
-            .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>\n- Você abriu um carrinho!`)
+            .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>\n- Você abriu um carrinho!`)
             .addFields(
                 { name: "Detalhes do carrinho:", value: `\`${carrinho.quantidade || 1}x\` __${produto.nome}__ | R$${await formatValor(valor)}` }
             )

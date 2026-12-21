@@ -25,7 +25,7 @@ module.exports = {
                 new Discord.EmbedBuilder()
                 .setAuthor({ name: `${interaction.user.displayName} fechou o canal!`, iconURL: interaction.user.displayAvatarURL()})
                 .setColor(dbc.get(`color`) || "Default")
-                .setDescription(`- O usuário ${interaction.user} deu o comando \`/lock\`, então eu resolvi fechar o canal. <:nl_cool:1577490732497899540>`)
+                .setDescription(`- O usuário ${interaction.user} deu o comando \`/lock\`, então eu resolvi fechar o canal. <:nl_cool:1583987687650754581>`)
                 .setTimestamp()
                 .setFooter({ text: `${interaction.guild.name}`, iconURL: interaction.guild.iconURL()})
             ]

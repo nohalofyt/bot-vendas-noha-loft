@@ -8,11 +8,13 @@ const dbe = new JsonDatabase({ databasePath: "./json/emojis.json" })
 const Pagamentos = require("../../Functions/Pagamentos")
 const KavroPay = require("../../Functions/KavroPay")
 const { formatarChave } = require("../../Functions/PixEstatico")
+const ImapPixMonitor = require("../../Functions/ImapPixMonitor")
+const { listarBancos } = require("../../Functions/BankPixParsers")
 
 function linhaStatus(metodo) {
     return Pagamentos.getMetodo() === metodo
-        ? `<:nl_green_circle:1577490744317452429> \`Ativo\``
-        : `<:nl_red_circle:1577490818887852124> \`Inativo\``
+        ? `<:nl_green_circle:1583987760744894577> \`Ativo\``
+        : `<:nl_red_circle:1583988000902348840> \`Inativo\``
 }
 
 function botaoAtivar(metodo, emoji) {
@@ -41,7 +43,7 @@ async function painelKavroPay(interaction) {
     const embed = new EmbedBuilder()
         .setAuthor({ name: "Configurando KavroPay", iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
         .setColor(dbc.get("color"))
-        .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- A KavroPay gera cobranças Pix automáticas com confirmação por webhook/polling.`)
+        .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- A KavroPay gera cobranças Pix automáticas com confirmação por webhook/polling.`)
         .addFields(
             { name: "Método:", value: linhaStatus("kavropay"), inline: true },
             { name: "API Key:", value: chave ? `\`${chave.slice(0, 10)}...${chave.slice(-4)}\`` : "`Não configurada`", inline: true },
@@ -76,7 +78,7 @@ async function painelNubank(interaction) {
         .setAuthor({ name: "Configurando Nubank (Pix manual)", iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
         .setColor(dbc.get("color"))
         .setDescription(
-            `Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Neste método o Pix vai direto para a sua chave, sem gateway. ` +
+            `Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Neste método o Pix vai direto para a sua chave, sem gateway. ` +
             `O bot gera o **Pix Copia e Cola** e a staff aprova o carrinho manualmente após conferir o comprovante.`
         )
         .addFields(
@@ -107,6 +109,61 @@ async function painelNubank(interaction) {
     return interaction.update(payload).catch(() => {})
 }
 
+
+
+function limparConfigIMAP() {
+    dbc.delete("pagamentos.imap.host")
+    dbc.delete("pagamentos.imap.port")
+    dbc.delete("pagamentos.imap.user")
+    dbc.delete("pagamentos.imap.pass")
+    dbc.delete("pagamentos.imap.secure")
+    dbc.delete("pagamentos.imap.mailbox")
+    dbc.delete("pagamentos.imap.banco")
+    dbc.delete("pagamentos.imap.janela_minutos")
+}
+
+async function painelImap(interaction) {
+    const cfg = dbc.get("pagamentos.imap") || {}
+    const metodoAtual = Pagamentos.getMetodo() === "imap"
+    const bancos = listarBancos().map(b => b.nome).join(", ")
+
+    const embed = new EmbedBuilder()
+        .setAuthor({ name: "Pagamentos - IMAP (Pix autom?tico por e-mail)", iconURL: interaction.guild.iconURL({}) })
+        .setColor(dbc.get("color") || "#5865F2")
+        .setDescription(
+            "<:nl_chat:1583987584250683482> **Como funciona:** o bot l? o e-mail onde seu banco envia \"Pix recebido\" e aprova o carrinho automaticamente quando o valor bater.\n" +
+            "<:nl_gift:1583987784509894696> **Bancos suportados (parser):** " + bancos + ".\n\n" +
+            "<:nl_info:1583987614559113296> **Importante:**\n" +
+            "- Use e-mail dedicado e **senha de app** (n?o a senha normal).\n" +
+            "- Configure a chave Pix de recebimento (a mesma usada no Nubank/manual) para gerar o QR.\n" +
+            "- O bot confirma por **valor + janela de tempo** e evita e-mails duplicados. Se houver 2 carrinhos com mesmo valor ao mesmo tempo, n?o auto-confirma (seguran?a).\n" +
+            "- Mercado Pago j? ? autom?tico por API; IMAP ? ?til para bancos sem API no bot."
+        )
+        .addFields(
+            { name: "Status do m?todo", value: metodoAtual ? "<:nl_green_circle:1583987760744894577> `Ativo`" : "<:nl_red_circle:1583988000902348840> `Inativo`", inline: true },
+            { name: "IMAP Host", value: cfg.host ? "```\n" + cfg.host + "\n```" : "`N?o configurado.`", inline: true },
+            { name: "Porta / SSL", value: "```\n" + (cfg.port || 993) + " / " + (String(cfg.secure || "true") !== "false" ? "SSL ON" : "SSL OFF") + "\n```", inline: true },
+            { name: "E-mail (usu?rio)", value: cfg.user ? "```\n" + cfg.user + "\n```" : "`N?o configurado.`", inline: true },
+            { name: "Senha / Senha de app", value: cfg.pass ? "`Configurada (oculta)`" : "`N?o configurada.`", inline: true },
+            { name: "Caixa / Filtro banco / Janela", value: "```\nPasta: " + (cfg.mailbox || "INBOX") + " | Banco: " + (cfg.banco || "todos") + " | Janela: " + (cfg.janela_minutos || 30) + " min\n```", inline: false },
+            { name: "Chave Pix (recebimento)", value: (cfg.chave || dbc.get("pagamentos.nubank.chave") || dbc.get("pagamentos.semiauto.chave")) ? "```\n" + (cfg.chave || dbc.get("pagamentos.nubank.chave") || dbc.get("pagamentos.semiauto.chave")) + "\n```" : "`Use a mesma do Nubank/Manual ou configure aqui.`", inline: false },
+        )
+
+    const row1 = new ActionRowBuilder().addComponents(
+        botaoAtivar("imap", "1583987976822886613"),
+        new ButtonBuilder().setStyle(1).setCustomId("config_pagamentos_imap_conexao").setLabel("Configurar conex?o IMAP").setEmoji("1583987614559113296"),
+        new ButtonBuilder().setStyle(1).setCustomId("config_pagamentos_imap_pix").setLabel("Configurar chave Pix").setEmoji("1583987784509894696"),
+    )
+
+    const row2 = new ActionRowBuilder().addComponents(
+        new ButtonBuilder().setStyle(2).setCustomId("config_pagamentos_imap_testar").setLabel("Testar conex?o").setEmoji("1583987760744894577"),
+        new ButtonBuilder().setStyle(2).setCustomId("config_pagamentos_imap_limpar").setLabel("Limpar config IMAP").setEmoji("1583987406829383783"),
+        botaoVoltar(),
+    )
+
+    return interaction.update({ embeds: [embed], components: [row1, row2], content: "" })
+}
+
 module.exports = {
     name: "interactionCreate",
     run: async (interaction) => {
@@ -116,6 +173,7 @@ module.exports = {
             // ── Abertura dos painéis ───────────────────────────────────────
             if (customId === "config_pagamentos_kavropay") return painelKavroPay(interaction)
             if (customId === "config_pagamentos_nubank") return painelNubank(interaction)
+            if (customId === "config_pagamentos_imap") return painelImap(interaction)
 
             // ── Troca de método ────────────────────────────────────────────
             if (customId === "config_pagamentos_usar_kavropay") {
@@ -125,6 +183,112 @@ module.exports = {
             if (customId === "config_pagamentos_usar_nubank") {
                 Pagamentos.setMetodo("nubank")
                 return painelNubank(interaction)
+            }
+
+            if (customId === "config_pagamentos_usar_imap") {
+                Pagamentos.setMetodo("imap")
+                return painelImap(interaction)
+            }
+
+            if (customId === "config_pagamentos_imap_conexao") {
+                const modal = new ModalBuilder()
+                    .setCustomId("modal_config_pagamentos_imap_conexao")
+                    .setTitle("Configurar IMAP (e-mail)")
+                    .addComponents(
+                        new ActionRowBuilder().addComponents(
+                            new TextInputBuilder().setCustomId("host").setLabel("Host IMAP (ex: imap.gmail.com)").setPlaceholder("imap.seuprovedor.com").setStyle(1).setRequired(true).setValue(String(dbc.get("pagamentos.imap.host") || ""))
+                        ),
+                        new ActionRowBuilder().addComponents(
+                            new TextInputBuilder().setCustomId("port_secure").setLabel("Porta e SSL (porta;ssl)").setPlaceholder("993;true").setStyle(1).setRequired(false).setValue(String(dbc.get("pagamentos.imap.port") || 993) + ";" + String(dbc.get("pagamentos.imap.secure") || "true"))
+                        ),
+                        new ActionRowBuilder().addComponents(
+                            new TextInputBuilder().setCustomId("user").setLabel("E-mail (usu?rio IMAP)").setPlaceholder("seuemail@provedor.com").setStyle(1).setRequired(true).setValue(String(dbc.get("pagamentos.imap.user") || ""))
+                        ),
+                        new ActionRowBuilder().addComponents(
+                            new TextInputBuilder().setCustomId("pass").setLabel("Senha / Senha de app").setPlaceholder("Cole a senha de app aqui").setStyle(1).setRequired(true)
+                        ),
+                        new ActionRowBuilder().addComponents(
+                            new TextInputBuilder().setCustomId("mailbox_banco_janela").setLabel("Pasta;Banco;JanelaMin (INBOX;todos;30)").setPlaceholder("INBOX;todos;30").setStyle(1).setRequired(false).setValue(String(dbc.get("pagamentos.imap.mailbox") || "INBOX") + ";" + String(dbc.get("pagamentos.imap.banco") || "todos") + ";" + String(dbc.get("pagamentos.imap.janela_minutos") || 30))
+                        ),
+                    )
+                return interaction.showModal(modal)
+            }
+
+            if (interaction.isModalSubmit() && customId === "modal_config_pagamentos_imap_conexao") {
+                const host = interaction.fields.getTextInputValue("host").trim()
+                const portSecure = (interaction.fields.getTextInputValue("port_secure") || "993;true").trim()
+                const user = interaction.fields.getTextInputValue("user").trim()
+                const pass = interaction.fields.getTextInputValue("pass")
+                const extra = (interaction.fields.getTextInputValue("mailbox_banco_janela") || "INBOX;todos;30").trim()
+                const parts1 = portSecure.split(";")
+                const parts2 = extra.split(";")
+                const port = Math.max(1, Number((parts1[0] || "993").trim()) || 993)
+                const secure = String(parts1[1] === undefined ? "true" : parts1[1]).trim().toLowerCase() !== "false"
+                const mailbox = String(parts2[0] || "INBOX").trim() || "INBOX"
+                const banco = String(parts2[1] || "todos").trim().toLowerCase() || "todos"
+                const janela = Math.max(5, Number((parts2[2] || "30").trim()) || 30)
+                dbc.set("pagamentos.imap.host", host)
+                dbc.set("pagamentos.imap.port", port)
+                dbc.set("pagamentos.imap.secure", secure ? "true" : "false")
+                dbc.set("pagamentos.imap.user", user)
+                dbc.set("pagamentos.imap.pass", pass)
+                dbc.set("pagamentos.imap.mailbox", mailbox)
+                dbc.set("pagamentos.imap.banco", banco)
+                dbc.set("pagamentos.imap.janela_minutos", janela)
+                await interaction.deferUpdate().catch(() => {})
+                await painelImap(interaction)
+                return interaction.followUp({ content: "Configura??o IMAP salva. Use **Testar conex?o** para validar.", ephemeral: true }).catch(() => {})
+            }
+
+            if (customId === "config_pagamentos_imap_pix") {
+                const modal = new ModalBuilder()
+                    .setCustomId("modal_config_pagamentos_imap_pix")
+                    .setTitle("Chave Pix para o modo IMAP")
+                    .addComponents(
+                        new ActionRowBuilder().addComponents(
+                            new TextInputBuilder().setCustomId("chave").setLabel("Chave Pix de recebimento").setPlaceholder("CPF/CNPJ/e-mail/telefone/aleat?ria").setStyle(1).setRequired(true).setValue(String(dbc.get("pagamentos.imap.chave") || dbc.get("pagamentos.nubank.chave") || dbc.get("pagamentos.semiauto.chave") || ""))
+                        ),
+                        new ActionRowBuilder().addComponents(
+                            new TextInputBuilder().setCustomId("tipo_chave").setLabel("Tipo da chave (texto livre)").setPlaceholder("CPF / CNPJ / Email / Telefone / Aleat?ria").setStyle(1).setRequired(false).setValue(String(dbc.get("pagamentos.imap.tipo_chave") || dbc.get("pagamentos.nubank.tipo_chave") || ""))
+                        ),
+                        new ActionRowBuilder().addComponents(
+                            new TextInputBuilder().setCustomId("nome").setLabel("Nome do recebedor (Pix)").setPlaceholder("NOME").setStyle(1).setRequired(false).setValue(String(dbc.get("pagamentos.imap.nome") || dbc.get("pagamentos.nubank.nome") || "PAGAMENTO"))
+                        ),
+                        new ActionRowBuilder().addComponents(
+                            new TextInputBuilder().setCustomId("cidade").setLabel("Cidade do recebedor (Pix)").setPlaceholder("SAO PAULO").setStyle(1).setRequired(false).setValue(String(dbc.get("pagamentos.imap.cidade") || dbc.get("pagamentos.nubank.cidade") || "SAO PAULO"))
+                        ),
+                    )
+                return interaction.showModal(modal)
+            }
+
+            if (interaction.isModalSubmit() && customId === "modal_config_pagamentos_imap_pix") {
+                const chave = interaction.fields.getTextInputValue("chave").trim()
+                const tipo = (interaction.fields.getTextInputValue("tipo_chave") || "").trim()
+                const nome = (interaction.fields.getTextInputValue("nome") || "PAGAMENTO").trim()
+                const cidade = (interaction.fields.getTextInputValue("cidade") || "SAO PAULO").trim()
+                if (chave) dbc.set("pagamentos.imap.chave", chave)
+                if (tipo) dbc.set("pagamentos.imap.tipo_chave", tipo); else dbc.delete("pagamentos.imap.tipo_chave")
+                dbc.set("pagamentos.imap.nome", nome || "PAGAMENTO")
+                dbc.set("pagamentos.imap.cidade", cidade || "SAO PAULO")
+                await interaction.deferUpdate().catch(() => {})
+                await painelImap(interaction)
+                return interaction.followUp({ content: "Chave Pix do IMAP salva.", ephemeral: true }).catch(() => {})
+            }
+
+            if (customId === "config_pagamentos_imap_testar") {
+                await interaction.deferReply({ ephemeral: true }).catch(() => {})
+                const r = await ImapPixMonitor.testarConexao().catch(e => ({ ok: false, erro: e?.message || String(e) }))
+                if (r && r.ok) {
+                    return interaction.editReply({ content: "? Conex?o IMAP OK. " + (r.info || "") }).catch(() => {})
+                }
+                return interaction.editReply({ content: "? Falha na conex?o IMAP: " + ((r && r.erro) || "erro desconhecido") }).catch(() => {})
+            }
+
+            if (customId === "config_pagamentos_imap_limpar") {
+                limparConfigIMAP()
+                await interaction.deferUpdate().catch(() => {})
+                await painelImap(interaction)
+                return interaction.followUp({ content: "Configura??o IMAP limpa (chave Pix IMAP tamb?m removida; a do Nubank/manual permanece).", ephemeral: true }).catch(() => {})
             }
 
             // ── KavroPay: credenciais ──────────────────────────────────────

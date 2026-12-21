@@ -1,4 +1,4 @@
-const DEFAULT_ERROR = "<:nl_warning:1577490783886639104> | Não consegui concluir essa ação. Tente novamente em instantes."
+const DEFAULT_ERROR = "<:nl_warning:1583988134457122918> | Não consegui concluir essa ação. Tente novamente em instantes."
 
 function podeResponder(interaction) {
     return !!interaction
@@ -53,7 +53,7 @@ function instalarWatchdog(client, timeoutMs = 10000) {
                 + `usuário=${interaction.user?.tag}`
             )
             responder(interaction, {
-                content: "<:nl_hourglass:1577490744833478707> | Essa ação expirou. Abra o painel novamente e tente de novo.",
+                content: "<:nl_hourglass:1583987776586653839> | Essa ação expirou. Abra o painel novamente e tente de novo.",
             })
         }, timeoutMs)
     })

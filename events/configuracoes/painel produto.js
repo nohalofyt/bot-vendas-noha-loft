@@ -20,7 +20,7 @@ function montarTelaCuponsGlobais(interaction) {
     const embed = new EmbedBuilder()
         .setAuthor({ name: `Configurando Cupons`, iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
         .setColor(dbc.get("color"))
-        .setDescription(`<:nl_wave:1577490782947123200> Olá ${interaction.user}.\n- Configure os cupons globais dos seus produtos!`)
+        .setDescription(`<:nl_wave:1583987121532698745> Olá ${interaction.user}.\n- Configure os cupons globais dos seus produtos!`)
         .setFields(
             { name: `Quantidade de cupons:`, value: `${total} cupom(ns) registrados.`, inline: false }
         )
@@ -68,7 +68,7 @@ function montarTelaCuponsProduto(interaction, id, pd) {    let cuponss = ""
     const embed = new EmbedBuilder()
         .setAuthor({ name: "Configurando Produto", iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
         .setColor(dbc.get("color"))
-        .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Crie, configure ou remova cupons do painel **${pd.id || id}**!`)
+        .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Crie, configure ou remova cupons do painel **${pd.id || id}**!`)
         .addFields(
             { name: `Cupons Atuais:`, value: `${cuponss || "Nenhum cupom criado!"}`, inline: true },
         )
@@ -123,7 +123,7 @@ function montarTelaEstoqueInfinito(interaction, id, nome) {
     const embed = new EmbedBuilder()
         .setAuthor({ name: "Configurando Estoque Infinito", iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
         .setColor(dbc.get("color"))
-        .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- No **estoque infinito** o produto nunca acaba: **todos** os compradores recebem o mesmo link/texto.`)
+        .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- No **estoque infinito** o produto nunca acaba: **todos** os compradores recebem o mesmo link/texto.`)
         .addFields(
             { name: `Status:`, value: ativo ? "`∞ Ativado`" : "`❌ Desativado`", inline: true },
             { name: `Conteúdo entregue:`, value: pdd.entregaInfinito ? `\`\`\`${String(pdd.entregaInfinito).slice(0, 900)}\`\`\`` : "Ainda não definido.", inline: false },
@@ -170,7 +170,7 @@ function montarTelaProdutos(interaction, id, pd) {
     const embed = new EmbedBuilder()
         .setAuthor({ name: "Configurando Produto", iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
         .setColor(dbc.get("color"))
-        .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Configure e personalize o painel **${id}**`)
+        .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Configure e personalize o painel **${id}**`)
         .addFields(
             {
                 name: `Detalhes dos Produtos:`,
@@ -249,7 +249,7 @@ module.exports = {
             const embed = new EmbedBuilder()
                 .setAuthor({ name: `Configurando Cupons`, iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
                 .setColor(dbc.get("color"))
-                .setDescription(`<:nl_wave:1577490782947123200> Olá ${interaction.user}.\n- Configure os cupons globais dos seus produtos!`)
+                .setDescription(`<:nl_wave:1583987121532698745> Olá ${interaction.user}.\n- Configure os cupons globais dos seus produtos!`)
                 .setFields(
                     { name: `Quantidade de cupons:`, value: `${await dbcp.all().length} cupom(ns) registrados.`, inline: false }
                 )
@@ -334,7 +334,7 @@ module.exports = {
                 const embed = new EmbedBuilder()
                     .setAuthor({ name: `Configurando Cupons`, iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
                     .setColor(dbc.get("color"))
-                    .setDescription(`<:nl_wave:1577490782947123200> Olá ${interaction.user}.\n- Configure os cupons globais dos seus produtos!`)
+                    .setDescription(`<:nl_wave:1583987121532698745> Olá ${interaction.user}.\n- Configure os cupons globais dos seus produtos!`)
                     .setFields(
                         { name: `Quantidade de cupons:`, value: `${await dbcp.all().length} cupom(ns) registrados.`, inline: false }
                     )
@@ -590,7 +590,7 @@ module.exports = {
             const embed = new EmbedBuilder()
                 .setAuthor({ name: `Configurando Cupons`, iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
                 .setColor(dbc.get("color"))
-                .setDescription(`<:nl_wave:1577490782947123200> Olá ${interaction.user}.\n- Configure os cupons globais dos seus produtos!`)
+                .setDescription(`<:nl_wave:1583987121532698745> Olá ${interaction.user}.\n- Configure os cupons globais dos seus produtos!`)
                 .setFields(
                     { name: `Quantidade de cupons:`, value: `${await dbcp.all().length} cupom(ns) registrados.`, inline: false }
                 )
@@ -762,7 +762,7 @@ module.exports = {
             const embed = new EmbedBuilder()
                 .setAuthor({ name: `Configurando Cupons`, iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
                 .setColor(dbc.get("color"))
-                .setDescription(`<:nl_wave:1577490782947123200> Olá ${interaction.user}.\n- Configure os cupons globais dos seus produtos!`)
+                .setDescription(`<:nl_wave:1583987121532698745> Olá ${interaction.user}.\n- Configure os cupons globais dos seus produtos!`)
                 .setFields(
                     { name: `Quantidade de cupons:`, value: `${await dbcp.all().length} cupom(ns) registrados.`, inline: false }
                 )
@@ -806,7 +806,7 @@ module.exports = {
             const embed = new EmbedBuilder()
                 .setAuthor({ name: "Configurando Vendas", iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
                 .setColor(dbc.get("color"))
-                .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Escolha abaixo qual sistema de vendas você deseja configurar.`)
+                .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Escolha abaixo qual sistema de vendas você deseja configurar.`)
                 .setThumbnail(interaction.guild.iconURL({ dynamic: true }))
                 .setTimestamp()
             if (cfg.get("imgVendas")) embed.setImage(cfg.get("imgVendas"))
@@ -856,7 +856,7 @@ module.exports = {
                         .setStyle(2)
                         .setCustomId(`config_painel_home`)
                         .setLabel(`Painel Principal`)
-                        .setEmoji("<:nl_home:1577490741482225816>"),
+                        .setEmoji("<:nl_home:1583987768906743900>"),
                 )
             interaction.update({ embeds: [embed], components: [row1, row2, row3, row4], content: "", ephemeral: true })
         }
@@ -874,12 +874,12 @@ module.exports = {
             const embed = new EmbedBuilder()
                 .setAuthor({ name: "Hierarquia de Cargos", iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
                 .setColor(dbc.get("color"))
-                .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Configure a hierarquia de cargos. Ela serve para incentivar os clientes à comprarem na sua loja. Após eles fizerem um certo número de compras ou atingir um valor, eles recebem um cargo que foi definido aqui.`)
+                .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Configure a hierarquia de cargos. Ela serve para incentivar os clientes à comprarem na sua loja. Após eles fizerem um certo número de compras ou atingir um valor, eles recebem um cargo que foi definido aqui.`)
                 .setThumbnail(interaction.guild.iconURL({ dynamic: true }))
                 .setTimestamp()
                 .addFields(
-                    { name: `Sistema:`, value: `${dbc.get(`hierarquia.sistema`) === "ON" ? "<:nl_green_circle:1577490744317452429> `Ligado`" : "<:nl_red_circle:1577490818887852124> `Desligado`"}`, inline: true },
-                    { name: `Tirar Cargos Anteriores?`, value: `${dbc.get(`hierarquia.tirarcargo`) === "ON" ? `<:nl_check:1577490729633190059> \`Sim\`` : `<:nl_close:1577490735438233793> \`Não\``}`, inline: true },
+                    { name: `Sistema:`, value: `${dbc.get(`hierarquia.sistema`) === "ON" ? "<:nl_green_circle:1583987760744894577> `Ligado`" : "<:nl_red_circle:1583988000902348840> `Desligado`"}`, inline: true },
+                    { name: `Tirar Cargos Anteriores?`, value: `${dbc.get(`hierarquia.tirarcargo`) === "ON" ? `<:nl_check:1583987655501152431> \`Sim\`` : `<:nl_close:1583987671381057766> \`Não\``}`, inline: true },
                     { name: `Hierarquia:`, value: `${cargos || "Não Definido."}`, inline: false }
                 )
 
@@ -1102,11 +1102,11 @@ module.exports = {
             const embed = new EmbedBuilder()
                 .setAuthor({ name: "Personalizando Painéis", iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
                 .setColor(dbc.get("color"))
-                .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Escolha qual o tipo de painel você deseja configurar.\n\n- O **PAINEL BOTÃO** são os painéis que contem apenas um produto cadastrado.\n- O **PAINEL SELECT** são os painéis que contem mais de 1 produtos cadastrados.`)
+                .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Escolha qual o tipo de painel você deseja configurar.\n\n- O **PAINEL BOTÃO** são os painéis que contem apenas um produto cadastrado.\n- O **PAINEL SELECT** são os painéis que contem mais de 1 produtos cadastrados.`)
                 .setThumbnail(interaction.guild.iconURL({ dynamic: true }))
                 .setTimestamp()
                 .addFields(
-                    { name: `Modo de Painel:`, value: `${dbp.get(`modo`) === "embed" ? `<:nl_orange_square:1577490761274888233> \`Embed\`` : `<:nl_radio_btn:1577490773002297366> \`Mensagem Simples\``}` }
+                    { name: `Modo de Painel:`, value: `${dbp.get(`modo`) === "embed" ? `<:nl_orange_square:1583987897374220325> \`Embed\`` : `<:nl_radio_btn:1583987984410087576> \`Mensagem Simples\``}` }
                 )
 
             let emjcoroa = dbep.get(`36`)
@@ -1151,11 +1151,11 @@ module.exports = {
             const embed = new EmbedBuilder()
                 .setAuthor({ name: "Personalizando Painéis", iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
                 .setColor(dbc.get("color"))
-                .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Escolha qual o tipo de painel você deseja configurar.\n\n- O **PAINEL BOTÃO** são os painéis que contem apenas um produto cadastrado.\n- O **PAINEL SELECT** são os painéis que contem mais de 1 produtos cadastrados.`)
+                .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Escolha qual o tipo de painel você deseja configurar.\n\n- O **PAINEL BOTÃO** são os painéis que contem apenas um produto cadastrado.\n- O **PAINEL SELECT** são os painéis que contem mais de 1 produtos cadastrados.`)
                 .setThumbnail(interaction.guild.iconURL({ dynamic: true }))
                 .setTimestamp()
                 .addFields(
-                    { name: `Modo de Painel:`, value: `${dbp.get(`modo`) === "embed" ? `<:nl_orange_square:1577490761274888233> \`Embed\`` : `<:nl_radio_btn:1577490773002297366> \`Mensagem Simples\``}` }
+                    { name: `Modo de Painel:`, value: `${dbp.get(`modo`) === "embed" ? `<:nl_orange_square:1583987897374220325> \`Embed\`` : `<:nl_radio_btn:1583987984410087576> \`Mensagem Simples\``}` }
                 )
 
             let emjcoroa = dbep.get(`36`)
@@ -1219,7 +1219,7 @@ module.exports = {
                 "button": {
                     "text": "Adquirir",
                     "style": 2,
-                    "emoji": "<:nl_shopping_bags:1577490777326751754>"
+                    "emoji": "<:nl_shopping_bags:1583988058045423697>"
                 },
                 "titulo": "{nome}"
             })
@@ -1229,7 +1229,7 @@ module.exports = {
                 "select": {
                     "text": "{nome}",
                     "desc": "Valor: R${valor} | Disponível: {estoque}",
-                    "emoji": "<:nl_package:1577490763107926066>",
+                    "emoji": "<:nl_package:1583987913983533157>",
                     "place": "Selecione um produto."
                 }
             })
@@ -1240,13 +1240,13 @@ module.exports = {
             const embed = new EmbedBuilder()
                 .setAuthor({ name: "Personalizando Painéis", iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
                 .setColor(dbc.get("color"))
-                .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Personalize a forma que você deseja a mensagem de todos os painéis em select.`)
+                .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Personalize a forma que você deseja a mensagem de todos os painéis em select.`)
                 .setThumbnail(interaction.guild.iconURL({ dynamic: true }))
                 .setTimestamp()
                 .addFields(
                     { name: `Variáveis para usar:`, value: `> {nome}, exibe o nome do produto.\n> {valor}, exibe o valor do produto.\n> {estoque}, exibe o número de produtos no estoque.\n> {desc}, exibe a descrição do produto.` },
                     { name: `Como Usar:`, value: `- Use as variáveis para ficar nos painéis que só tem **2 ou mais produtos cadastrados**.\n- Você poderá usar algumas no título e o resto na descrição. \n- Todos os painéis com 2 ou mais produtos ficarão no mesmo formato que você colocar aqui.` },
-                    { name: `Modo de Painel:`, value: `${dbp.get(`modo`) === "embed" ? `<:nl_orange_square:1577490761274888233> \`Embed\`` : `<:nl_radio_btn:1577490773002297366> \`Mensagem Simples\``}` }
+                    { name: `Modo de Painel:`, value: `${dbp.get(`modo`) === "embed" ? `<:nl_orange_square:1583987897374220325> \`Embed\`` : `<:nl_radio_btn:1583987984410087576> \`Mensagem Simples\``}` }
                 )
 
             let emjlap = dbep.get(`1`)
@@ -1295,7 +1295,7 @@ module.exports = {
                     {
                         label: `${dbp.get(`painel_select.select.text`) || "{nome}"}`,
                         description: `${dbp.get(`painel_select.select.desc`) || ""}`,
-                        emoji: `${dbp.get(`painel_select.select.emoji`) || "<:nl_package:1577490763107926066>"}`,
+                        emoji: `${dbp.get(`painel_select.select.emoji`) || "<:nl_package:1583987913983533157>"}`,
                         value: `teste`,
                     }
                 )
@@ -1382,13 +1382,13 @@ module.exports = {
             const embed = new EmbedBuilder()
                 .setAuthor({ name: "Personalizando Painéis", iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
                 .setColor(dbc.get("color"))
-                .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Personalize a forma que você deseja a mensagem de todos os painéis em botão.`)
+                .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Personalize a forma que você deseja a mensagem de todos os painéis em botão.`)
                 .setThumbnail(interaction.guild.iconURL({ dynamic: true }))
                 .setTimestamp()
                 .addFields(
                     { name: `Variáveis para usar:`, value: `> {nome}, exibe o nome do produto.\n> {valor}, exibe o valor do produto.\n> {estoque}, exibe o número de produtos no estoque.\n> {desc}, exibe a descrição do produto.` },
                     { name: `Como Usar:`, value: `- Use as variáveis para ficar nos painéis que só tem **1 produto cadastrado**.\n- Você poderá usar algumas no título e o resto na descrição. \n- Todos os painéis com 1 produto cadastrado ficarão no mesmo formato que você colocar aqui.` },
-                    { name: `Modo de Painel:`, value: `${dbp.get(`modo`) === "embed" ? `<:nl_orange_square:1577490761274888233> \`Embed\`` : `<:nl_radio_btn:1577490773002297366> \`Mensagem Simples\``}` }
+                    { name: `Modo de Painel:`, value: `${dbp.get(`modo`) === "embed" ? `<:nl_orange_square:1583987897374220325> \`Embed\`` : `<:nl_radio_btn:1583987984410087576> \`Mensagem Simples\``}` }
                 )
 
             let emjlap = dbep.get(`1`)
@@ -1717,7 +1717,7 @@ module.exports = {
             const embed = new EmbedBuilder()
                 .setAuthor({ name: "Configurando Produto", iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
                 .setColor(dbc.get("color"))
-                .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Crie ou remova algum painel.`)
+                .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Crie ou remova algum painel.`)
                 .setThumbnail(interaction.guild.iconURL({ dynamic: true }))
                 .setTimestamp()
             const produtos = db.all()
@@ -2030,7 +2030,7 @@ module.exports = {
             const embed = new EmbedBuilder()
                 .setAuthor({ name: "Configurando Produto", iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
                 .setColor(dbc.get("color"))
-                .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Configure e personalize o painel **${pd.id}**`)
+                .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Configure e personalize o painel **${pd.id}**`)
                 .addFields(
                     {
                         name: `ID:`,
@@ -2313,7 +2313,7 @@ module.exports = {
             const embed = new EmbedBuilder()
                 .setAuthor({ name: "Configurando Produto", iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
                 .setColor(dbc.get("color"))
-                .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Configure e personalize o painel **${pd.id}**`)
+                .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Configure e personalize o painel **${pd.id}**`)
                 .addFields(
                     {
                         name: `ID:`,
@@ -2406,7 +2406,7 @@ module.exports = {
                 const embed = new EmbedBuilder()
                     .setAuthor({ name: "Configurando Produto", iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
                     .setColor(dbc.get("color"))
-                    .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Configure e personalize o painel **${pd.id}**`)
+                    .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Configure e personalize o painel **${pd.id}**`)
                     .addFields(
                         {
                             name: `ID:`,
@@ -2542,7 +2542,7 @@ module.exports = {
                 const embed = new EmbedBuilder()
                     .setAuthor({ name: "Configurando Produto", iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
                     .setColor(dbc.get("color"))
-                    .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Crie, configure ou remova cupons do painel **${pd.id}**!`)
+                    .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Crie, configure ou remova cupons do painel **${pd.id}**!`)
                     .addFields(
                         {
                             name: `Cupons Atuais:`,
@@ -2800,7 +2800,7 @@ module.exports = {
                 const embed = new EmbedBuilder()
                     .setAuthor({ name: "Configurando Produto", iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
                     .setColor(dbc.get("color"))
-                    .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Configure e personalize o painel **${pd.id}**`)
+                    .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Configure e personalize o painel **${pd.id}**`)
                     .addFields(
                         {
                             name: `Detalhes dos Produtos:`,
@@ -3072,7 +3072,7 @@ module.exports = {
                 const embed = new EmbedBuilder()
                     .setAuthor({ name: "Configurando Produto", iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
                     .setColor(dbc.get("color"))
-                    .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Configure o produto **${nome}**.`)
+                    .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Configure o produto **${nome}**.`)
                     .addFields(
                         {
                             name: `Nome:`,
@@ -3161,12 +3161,12 @@ module.exports = {
                 let cargosn = ""
                 const a = pdd.cargosLiberados || []
                 await a.map((entry, index) => { cargosn += `- ${interaction.guild.roles.cache.get(entry)}\n`; });
-                if (a.length <= 0) cargosn = "<:nl_green_circle:1577490744317452429> `Todos Podem Comprar!`"
+                if (a.length <= 0) cargosn = "<:nl_green_circle:1583987760744894577> `Todos Podem Comprar!`"
 
                 const embed = new EmbedBuilder()
                     .setAuthor({ name: "Configurando Produto", iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
                     .setColor(dbc.get("color"))
-                    .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Configure um cargo cliente alternativo e quem será proibido de comprar o produto.`)
+                    .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Configure um cargo cliente alternativo e quem será proibido de comprar o produto.`)
                     .addFields(
                         {
                             name: `Cargo cliente:`,
@@ -3233,7 +3233,7 @@ module.exports = {
                         new EmbedBuilder()
                             .setAuthor({ name: "Configurando Produto", iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
                             .setColor(dbc.get("color"))
-                            .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Selecione os cargos que serão permitidos comprar o produto **${nome}**.`)
+                            .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Selecione os cargos que serão permitidos comprar o produto **${nome}**.`)
                     ], components: [select, row]
                 })
             }
@@ -3253,12 +3253,12 @@ module.exports = {
                 let cargosn = ""
                 const a = pdd.cargosLiberados || []
                 await a.map((entry, index) => { cargosn += `- ${interaction.guild.roles.cache.get(entry)}\n`; });
-                if (a.length <= 0) cargosn = "<:nl_green_circle:1577490744317452429> `Todos Podem Comprar!`"
+                if (a.length <= 0) cargosn = "<:nl_green_circle:1583987760744894577> `Todos Podem Comprar!`"
 
                 const embed = new EmbedBuilder()
                     .setAuthor({ name: "Configurando Produto", iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
                     .setColor(dbc.get("color"))
-                    .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Configure um cargo cliente alternativo e quem será proibido de comprar o produto.`)
+                    .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Configure um cargo cliente alternativo e quem será proibido de comprar o produto.`)
                     .addFields(
                         {
                             name: `Cargo cliente:`,
@@ -3320,7 +3320,7 @@ module.exports = {
                         new EmbedBuilder()
                             .setAuthor({ name: "Configurando Produto", iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
                             .setColor(dbc.get("color"))
-                            .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Selecione o cargo que será dado após alguém fazer uma compra no seu bot.`)
+                            .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Selecione o cargo que será dado após alguém fazer uma compra no seu bot.`)
                     ], components: [select, row]
                 })
             }
@@ -3397,7 +3397,7 @@ module.exports = {
                             .setStyle(1)
                             .setCustomId(`${id}_${nome}_configpd_pd_verestoque_backup`)
                             .setLabel(`Backup (Mandar o estoque na DM)`)
-                            .setEmoji("<:nl_save:1577490774789062786>"),
+                            .setEmoji("<:nl_save:1583988041868116061>"),
                         new ButtonBuilder()
                             .setStyle(4)
                             .setCustomId(`${id}_${nome}_configpd_pd_verestoque_remover`)
@@ -3479,7 +3479,7 @@ module.exports = {
                 const embed = new EmbedBuilder()
                     .setAuthor({ name: "Configurando Produto", iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
                     .setColor(dbc.get("color"))
-                    .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Adicione ou limpe o estoque do produto **${nome}**. \n- Para remover um produto de forma individual, clique no botão de ver estoque na página principal de configuração do produto, logo após clique no botão remover produto e informe a numeração.`)
+                    .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Adicione ou limpe o estoque do produto **${nome}**. \n- Para remover um produto de forma individual, clique no botão de ver estoque na página principal de configuração do produto, logo após clique no botão remover produto e informe a numeração.`)
                     .setThumbnail(interaction.guild.iconURL({ dynamic: true }))
                     .setTimestamp()
                 let emjvol = dbep.get(`29`)
@@ -3729,7 +3729,7 @@ module.exports = {
                 const embed = new EmbedBuilder()
                     .setAuthor({ name: "Configurando Produto", iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
                     .setColor(dbc.get("color"))
-                    .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Adicione ou limpe o estoque do produto **${nome}**.`)
+                    .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Adicione ou limpe o estoque do produto **${nome}**.`)
                     .setThumbnail(interaction.guild.iconURL({ dynamic: true }))
                     .setTimestamp();
             
@@ -3937,12 +3937,12 @@ module.exports = {
                 let cargosn = ""
                 const a = pdd.cargosLiberados || []
                 await a.map((entry, index) => { cargosn += `- ${interaction.guild.roles.cache.get(entry)}\n`; });
-                if (a.length <= 0) cargosn = "<:nl_green_circle:1577490744317452429> `Todos Podem Comprar!`"
+                if (a.length <= 0) cargosn = "<:nl_green_circle:1583987760744894577> `Todos Podem Comprar!`"
 
                 const embed = new EmbedBuilder()
                     .setAuthor({ name: "Configurando Produto", iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
                     .setColor(dbc.get("color"))
-                    .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Configure um cargo cliente alternativo e quem será proibido de comprar o produto.`)
+                    .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Configure um cargo cliente alternativo e quem será proibido de comprar o produto.`)
                     .addFields(
                         {
                             name: `Cargo cliente:`,
@@ -4001,12 +4001,12 @@ module.exports = {
                 let cargosn = ""
                 const a = pdd.cargosLiberados || []
                 await a.map((entry, index) => { cargosn += `- ${interaction.guild.roles.cache.get(entry)}\n`; });
-                if (a.length <= 0) cargosn = "<:nl_green_circle:1577490744317452429> `Todos Podem Comprar!`"
+                if (a.length <= 0) cargosn = "<:nl_green_circle:1583987760744894577> `Todos Podem Comprar!`"
 
                 const embed = new EmbedBuilder()
                     .setAuthor({ name: "Configurando Produto", iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
                     .setColor(dbc.get("color"))
-                    .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Configure um cargo cliente alternativo e quem será proibido de comprar o produto.`)
+                    .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Configure um cargo cliente alternativo e quem será proibido de comprar o produto.`)
                     .addFields(
                         {
                             name: `Cargo cliente:`,
@@ -4110,7 +4110,7 @@ module.exports = {
                 const embed = new EmbedBuilder()
                     .setAuthor({ name: "Configurando Produto", iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
                     .setColor(dbc.get("color"))
-                    .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Configure o produto **${nome}**.`)
+                    .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Configure o produto **${nome}**.`)
                     .addFields(
                         {
                             name: `Nome:`,
@@ -4252,7 +4252,7 @@ module.exports = {
                 const embed = new EmbedBuilder()
                     .setAuthor({ name: "Configurando Produto", iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
                     .setColor(dbc.get("color"))
-                    .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Crie, configure ou remova cupons do painel **${pd.id}**!`)
+                    .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Crie, configure ou remova cupons do painel **${pd.id}**!`)
                     .addFields(
                         {
                             name: `Cupons Atuais:`,
@@ -4303,7 +4303,7 @@ module.exports = {
                 const embed = new EmbedBuilder()
                     .setAuthor({ name: "Configurando Produto", iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
                     .setColor(dbc.get("color"))
-                    .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Crie, configure ou remova cupons do painel **${pd.id}**!`)
+                    .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Crie, configure ou remova cupons do painel **${pd.id}**!`)
                     .addFields(
                         {
                             name: `Cupons Atuais:`,
@@ -4373,7 +4373,7 @@ module.exports = {
                 const embed = new EmbedBuilder()
                     .setAuthor({ name: "Configurando Produto", iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
                     .setColor(dbc.get("color"))
-                    .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Crie, configure ou remova cupons do painel **${pd.id}**!`)
+                    .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Crie, configure ou remova cupons do painel **${pd.id}**!`)
                     .addFields(
                         {
                             name: `Cupons Atuais:`,
@@ -4439,7 +4439,7 @@ module.exports = {
                 const embed = new EmbedBuilder()
                     .setAuthor({ name: "Configurando Produto", iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
                     .setColor(dbc.get("color"))
-                    .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Crie, configure ou remova cupons do painel **${pd.id}**!`)
+                    .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Crie, configure ou remova cupons do painel **${pd.id}**!`)
                     .addFields(
                         {
                             name: `Cupons Atuais:`,
@@ -4548,7 +4548,7 @@ module.exports = {
                         const embed = new EmbedBuilder()
                             .setAuthor({ name: `${dbe.get(`31`)} Reabastecimento de Estoque!`, iconURL: user.displayAvatarURL({ dynamic: true }) })
                             .setColor(dbc.get("color"))
-                            .setDescription(`Olá ${user} <:nl_wave:1577490782947123200>.\n- O produto **${nome}** teve um reabastecimento de estoque com **${valor}** produto's adicionado's!`)
+                            .setDescription(`Olá ${user} <:nl_wave:1583987121532698745>.\n- O produto **${nome}** teve um reabastecimento de estoque com **${valor}** produto's adicionado's!`)
                             .setThumbnail(interaction.guild.iconURL({ dynamic: true }))
                             .setTimestamp()
 
@@ -4605,7 +4605,7 @@ module.exports = {
                 const embed = new EmbedBuilder()
                     .setAuthor({ name: "Configurando Produto", iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
                     .setColor(dbc.get("color"))
-                    .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Adicione ou limpe o estoque do produto **${nome}**. \n- Para remover um produto de forma individual, clique no botão de ver estoque na página principal de configuração do produto, logo após clique no botão remover produto e informe a numeração.`)
+                    .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Adicione ou limpe o estoque do produto **${nome}**. \n- Para remover um produto de forma individual, clique no botão de ver estoque na página principal de configuração do produto, logo após clique no botão remover produto e informe a numeração.`)
                     .setThumbnail(interaction.guild.iconURL({ dynamic: true }))
                     .setTimestamp()
                 let emjvol = dbep.get(`29`)
@@ -4658,7 +4658,7 @@ module.exports = {
                         const embed = new EmbedBuilder()
                             .setAuthor({ name: `${dbe.get(`31`)} Reabastecimento de Estoque!`, iconURL: user.displayAvatarURL({ dynamic: true }) })
                             .setColor(dbc.get("color"))
-                            .setDescription(`Olá ${user} <:nl_wave:1577490782947123200>.\n- O produto **${nome}** teve um reabastecimento de estoque com **${a.length}** produto's adicionado's!`)
+                            .setDescription(`Olá ${user} <:nl_wave:1583987121532698745>.\n- O produto **${nome}** teve um reabastecimento de estoque com **${a.length}** produto's adicionado's!`)
                             .setThumbnail(interaction.guild.iconURL({ dynamic: true }))
                             .setTimestamp()
 
@@ -4743,7 +4743,7 @@ module.exports = {
                 const embed = new EmbedBuilder()
                     .setAuthor({ name: "Configurando Produto", iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
                     .setColor(dbc.get("color"))
-                    .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Configure o produto **${nome}**.`)
+                    .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Configure o produto **${nome}**.`)
                     .addFields(
                         {
                             name: `Nome:`,
@@ -4861,7 +4861,7 @@ module.exports = {
                 const embed = new EmbedBuilder()
                     .setAuthor({ name: "Configurando Produto", iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
                     .setColor(dbc.get("color"))
-                    .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Configure o produto **${nome}**.`)
+                    .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Configure o produto **${nome}**.`)
                     .addFields(
                         {
                             name: `Nome:`,
@@ -5084,7 +5084,7 @@ module.exports = {
                 const embed = new EmbedBuilder()
                     .setAuthor({ name: "Configurando Produto", iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
                     .setColor(dbc.get("color"))
-                    .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Selecione um produto que você deseja configurar.`)
+                    .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Selecione um produto que você deseja configurar.`)
                     .addFields(
                         {
                             name: `Detalhes dos Produtos:`,
@@ -5207,7 +5207,7 @@ module.exports = {
                 const embed = new EmbedBuilder()
                     .setAuthor({ name: "Configurando Produto", iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
                     .setColor(dbc.get("color"))
-                    .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Configure e personalize o painel **${pd.id}**`)
+                    .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Configure e personalize o painel **${pd.id}**`)
                     .addFields(
                         {
                             name: `ID:`,
@@ -5249,7 +5249,7 @@ module.exports = {
             const embed = new EmbedBuilder()
                 .setAuthor({ name: "💸 Redimentos", iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
                 .setColor(dbc.get("color"))
-                .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Veja os rendimentos de vendas do bot hoje logo abaixo. Para ver de outros tempos clique nos botões abaixo.`)
+                .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Veja os rendimentos de vendas do bot hoje logo abaixo. Para ver de outros tempos clique nos botões abaixo.`)
                 .setThumbnail(interaction.guild.iconURL({ dynamic: true }))
                 .setTimestamp()
                 .addFields(
@@ -5283,7 +5283,7 @@ module.exports = {
                     new ButtonBuilder()
                         .setStyle(1)
                         .setCustomId(`config_rendimentos_grafico_7`)
-                        .setLabel("Gráfico (7 dias)").setEmoji("<:nl_bar_chart:1577490726684598414>"),
+                        .setLabel("Gráfico (7 dias)").setEmoji("<:nl_bar_chart:1583987631149293762>"),
                     new ButtonBuilder()
                         .setStyle(1)
                         .setCustomId(`config_produtos_voltar`)
@@ -5351,7 +5351,7 @@ module.exports = {
             const embed = new EmbedBuilder()
                 .setAuthor({ name: "💸 Redimentos", iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
                 .setColor(dbc.get("color"))
-                .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Veja os rendimentos acumulados nos últimos 30 dias.`)
+                .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Veja os rendimentos acumulados nos últimos 30 dias.`)
                 .setThumbnail(interaction.guild.iconURL({ dynamic: true }))
                 .setTimestamp()
                 .addFields(
@@ -5360,7 +5360,7 @@ module.exports = {
                 )
             const rowGrafico30 = new ActionRowBuilder()
                 .addComponents(
-                    new ButtonBuilder().setStyle(1).setCustomId(`config_rendimentos_grafico_30`).setLabel("Ver Gráfico").setEmoji("<:nl_bar_chart:1577490726684598414>"),
+                    new ButtonBuilder().setStyle(1).setCustomId(`config_rendimentos_grafico_30`).setLabel("Ver Gráfico").setEmoji("<:nl_bar_chart:1583987631149293762>"),
                     new ButtonBuilder().setStyle(2).setCustomId(`config_rendimentos`).setLabel("Voltar"),
                 )
             interaction.reply({ embeds: [embed], components: [rowGrafico30], content: "", ephemeral: true })
@@ -5394,7 +5394,7 @@ module.exports = {
             const embed = new EmbedBuilder()
                 .setAuthor({ name: "💸 Redimentos", iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
                 .setColor(dbc.get("color"))
-                .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Veja os rendimentos acumulados nos últimos 15 dias.`)
+                .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Veja os rendimentos acumulados nos últimos 15 dias.`)
                 .setThumbnail(interaction.guild.iconURL({ dynamic: true }))
                 .setTimestamp()
                 .addFields(
@@ -5403,7 +5403,7 @@ module.exports = {
                 )
             const rowGrafico15 = new ActionRowBuilder()
                 .addComponents(
-                    new ButtonBuilder().setStyle(1).setCustomId(`config_rendimentos_grafico_15`).setLabel("Ver Gráfico").setEmoji("<:nl_bar_chart:1577490726684598414>"),
+                    new ButtonBuilder().setStyle(1).setCustomId(`config_rendimentos_grafico_15`).setLabel("Ver Gráfico").setEmoji("<:nl_bar_chart:1583987631149293762>"),
                     new ButtonBuilder().setStyle(2).setCustomId(`config_rendimentos`).setLabel("Voltar"),
                 )
             interaction.reply({ embeds: [embed], components: [rowGrafico15], content: "", ephemeral: true })
@@ -5438,7 +5438,7 @@ module.exports = {
             const embed = new EmbedBuilder()
                 .setAuthor({ name: "💸 Redimentos", iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
                 .setColor(dbc.get("color"))
-                .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Veja os rendimentos acumulados nos últimos 7 dias.`)
+                .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Veja os rendimentos acumulados nos últimos 7 dias.`)
                 .setThumbnail(interaction.guild.iconURL({ dynamic: true }))
                 .setTimestamp()
                 .addFields(
@@ -5447,7 +5447,7 @@ module.exports = {
                 )
             const rowGrafico7 = new ActionRowBuilder()
                 .addComponents(
-                    new ButtonBuilder().setStyle(1).setCustomId(`config_rendimentos_grafico_7`).setLabel("Ver Gráfico").setEmoji("<:nl_bar_chart:1577490726684598414>"),
+                    new ButtonBuilder().setStyle(1).setCustomId(`config_rendimentos_grafico_7`).setLabel("Ver Gráfico").setEmoji("<:nl_bar_chart:1583987631149293762>"),
                     new ButtonBuilder().setStyle(2).setCustomId(`config_rendimentos`).setLabel("Voltar"),
                 )
             interaction.reply({ embeds: [embed], components: [rowGrafico7], content: "", ephemeral: true })
@@ -5456,7 +5456,7 @@ module.exports = {
             const embed = new EmbedBuilder()
                 .setAuthor({ name: "💸 Redimentos", iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
                 .setColor(dbc.get("color"))
-                .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Veja os rendimentos acumulados durante todo o período de vendas.`)
+                .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Veja os rendimentos acumulados durante todo o período de vendas.`)
                 .setThumbnail(interaction.guild.iconURL({ dynamic: true }))
                 .setTimestamp()
                 .addFields(
@@ -5465,7 +5465,7 @@ module.exports = {
                 )
             const rowGraficoTotal = new ActionRowBuilder()
                 .addComponents(
-                    new ButtonBuilder().setStyle(1).setCustomId(`config_rendimentos_grafico_total`).setLabel("Ver Gráfico (30 dias)").setEmoji("<:nl_bar_chart:1577490726684598414>"),
+                    new ButtonBuilder().setStyle(1).setCustomId(`config_rendimentos_grafico_total`).setLabel("Ver Gráfico (30 dias)").setEmoji("<:nl_bar_chart:1583987631149293762>"),
                     new ButtonBuilder().setStyle(2).setCustomId(`config_rendimentos`).setLabel("Voltar"),
                 )
             interaction.reply({ embeds: [embed], components: [rowGraficoTotal], content: "", ephemeral: true })
@@ -5473,9 +5473,9 @@ module.exports = {
       } catch (error) {
         console.error("[painel produto] Erro ao processar interação:", error)
         if (interaction.deferred && !interaction.replied) {
-            interaction.editReply({ content: "<:nl_close:1577490735438233793> Ocorreu um erro ao processar essa ação." }).catch(() => {})
+            interaction.editReply({ content: "<:nl_close:1583987671381057766> Ocorreu um erro ao processar essa ação." }).catch(() => {})
         } else if (!interaction.replied) {
-            interaction.reply({ content: "<:nl_close:1577490735438233793> Ocorreu um erro ao processar essa ação.", ephemeral: true }).catch(() => {})
+            interaction.reply({ content: "<:nl_close:1583987671381057766> Ocorreu um erro ao processar essa ação.", ephemeral: true }).catch(() => {})
         }
       }
     }

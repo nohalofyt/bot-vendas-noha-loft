@@ -19,7 +19,7 @@ function montarEmbedRestock(interaction) {
     const embed = new EmbedBuilder()
         .setAuthor({ name: "Configurando Alerta de Estoque", iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
         .setColor(dbc.get("color"))
-        .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- O bot avisa no canal escolhido quando o estoque de um produto ficar baixo ou zerar.`)
+        .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- O bot avisa no canal escolhido quando o estoque de um produto ficar baixo ou zerar.`)
         .setThumbnail(interaction.guild.iconURL({ dynamic: true }))
         .addFields(
             { name: `Sistema:`, value: ligado ? `${dbep.get("4")} Ligado` : `${dbep.get("2")} Desligado`, inline: true },
@@ -65,7 +65,7 @@ function montarEmbedAutoRepost(interaction) {
     const embed = new EmbedBuilder()
     .setAuthor({ name: "Configurando Auto Repost", iconURL: interaction.user.displayAvatarURL({ dynamic: true })})
     .setColor(dbc.get("color"))
-    .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- O Auto Repost reenvia todos os painéis de venda no horário definido, deixando eles sempre no fim do canal.`)
+    .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- O Auto Repost reenvia todos os painéis de venda no horário definido, deixando eles sempre no fim do canal.`)
     .setThumbnail(interaction.guild.iconURL({ dynamic: true }))
     .addFields(
         { name: `Sistema:`, value: ligado ? "`✅ Ligado`" : "`❌ Desligado`", inline: true },
@@ -108,7 +108,7 @@ module.exports = {
             const embed = new EmbedBuilder()
             .setAuthor({ name: "Configurando Sistemas", iconURL: interaction.user.displayAvatarURL({ dynamic: true })})
             .setColor(dbc.get("color"))
-            .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Configure os sistemas que o seu bot tem incluso.`)
+            .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Configure os sistemas que o seu bot tem incluso.`)
             .setThumbnail(interaction.guild.iconURL({ dynamic:true }))
 
             let emjvol = dbep.get(`29`)
@@ -244,7 +244,7 @@ module.exports = {
             const embed = new EmbedBuilder()
             .setAuthor({ name: "Configurando Moderação", iconURL: interaction.user.displayAvatarURL({ dynamic: true })})
             .setColor(dbc.get("color"))
-            .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Configure os sistemas de moderação para gerenciar melhor o seu servidor.`)
+            .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Configure os sistemas de moderação para gerenciar melhor o seu servidor.`)
             .setThumbnail(interaction.guild.iconURL({ dynamic:true }))
             .addFields()
 
@@ -285,7 +285,7 @@ module.exports = {
             const embed = new EmbedBuilder()
             .setAuthor({ name: "Configurando Bloqueador de Frases", iconURL: interaction.user.displayAvatarURL({ dynamic: true })})
             .setColor(dbc.get("color"))
-            .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Configure o bloqueador de frases para um ambiente controlado no seu servidor.`)
+            .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Configure o bloqueador de frases para um ambiente controlado no seu servidor.`)
             .setThumbnail(interaction.guild.iconURL({ dynamic:true }))
             .addFields(
                 { name: `Frases Registradas:`, value: `${frases !== "." ? frases : "Nenhuma frase registrada."}`, inline:true }
@@ -359,11 +359,11 @@ module.exports = {
             const embed = new EmbedBuilder()
             .setAuthor({ name: "Configurando Logs Staff", iconURL: interaction.user.displayAvatarURL({ dynamic: true })})
             .setColor(dbc.get("color"))
-            .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Configure as logs do sistema para gerenciar melhor o seu servidor.`)
+            .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Configure as logs do sistema para gerenciar melhor o seu servidor.`)
             .setThumbnail(interaction.guild.iconURL({ dynamic:true }))
             .addFields(
                 { name: `Canal Logs`, value: `${channelLogs || "Não Definido"}`, inline:true },
-                { name: `Sistemas Ativos/Desativados`, value: `- Mensagens (apagadas e editadas): ${dbc.get(`logsStaff.messages`) === "ON" ? "<:nl_green_circle:1577490744317452429> `Ligado`" : "<:nl_red_circle:1577490818887852124> `Desligado`"}\n- Membros (banidos, desbanidos e expulsos): ${dbc.get(`logsStaff.members`) === "ON" ? "<:nl_green_circle:1577490744317452429> `Ligado`" : "<:nl_red_circle:1577490818887852124> `Desligado`"}\n- Canal de voz (registra a entrada e saida): ${dbc.get(`logsStaff.channelVoice`) === "ON" ? "<:nl_green_circle:1577490744317452429> `Ligado`" : "<:nl_red_circle:1577490818887852124> `Desligado`"}\n`, inline:false },
+                { name: `Sistemas Ativos/Desativados`, value: `- Mensagens (apagadas e editadas): ${dbc.get(`logsStaff.messages`) === "ON" ? "<:nl_green_circle:1583987760744894577> `Ligado`" : "<:nl_red_circle:1583988000902348840> `Desligado`"}\n- Membros (banidos, desbanidos e expulsos): ${dbc.get(`logsStaff.members`) === "ON" ? "<:nl_green_circle:1583987760744894577> `Ligado`" : "<:nl_red_circle:1583988000902348840> `Desligado`"}\n- Canal de voz (registra a entrada e saida): ${dbc.get(`logsStaff.channelVoice`) === "ON" ? "<:nl_green_circle:1583987760744894577> `Ligado`" : "<:nl_red_circle:1583988000902348840> `Desligado`"}\n`, inline:false },
             )
 
             const row = new ActionRowBuilder()
@@ -455,7 +455,7 @@ module.exports = {
             const embed = new EmbedBuilder()
             .setAuthor({ name: "Configurando Logs Moderação", iconURL: interaction.user.displayAvatarURL({ dynamic: true })})
             .setColor(dbc.get("color"))
-            .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Configure as logs do sistema para gerenciar melhor o seu servidor.`)
+            .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Configure as logs do sistema para gerenciar melhor o seu servidor.`)
             .setThumbnail(interaction.guild.iconURL({ dynamic:true }))
             .addFields(
                 { name: `Canal Logs Entrada`, value: `${logsentrou || "Não Definido"}`, inline:true },
@@ -573,11 +573,11 @@ module.exports = {
             const embed = new EmbedBuilder()
             .setAuthor({ name: "Configurando Canais", iconURL: interaction.user.displayAvatarURL({ dynamic: true })})
             .setColor(dbc.get("color"))
-            .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Configure os canais de vendas do seu bot.`)
+            .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Configure os canais de vendas do seu bot.`)
             .addFields(
                 {
                     name: `Sistema Logs Carrinho:`,
-                    value: dbc.get(`canais.sistema_carrinho`) === "ON" ? "<:nl_green_circle:1577490744317452429> `Ligado`" : "<:nl_red_circle:1577490818887852124> `Desligado`",
+                    value: dbc.get(`canais.sistema_carrinho`) === "ON" ? "<:nl_green_circle:1583987760744894577> `Ligado`" : "<:nl_red_circle:1583988000902348840> `Desligado`",
                     inline:true
                 },
                 {
@@ -663,11 +663,11 @@ module.exports = {
             const embed = new EmbedBuilder()
             .setAuthor({ name: "Configurando Canais", iconURL: interaction.user.displayAvatarURL({ dynamic: true })})
             .setColor(dbc.get("color"))
-            .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Configure os canais de vendas do seu bot.`)
+            .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Configure os canais de vendas do seu bot.`)
             .addFields(
                 {
                     name: `Sistema Logs Carrinho:`,
-                    value: dbc.get(`canais.sistema_carrinho`) === "ON" ? "<:nl_green_circle:1577490744317452429> `Ligado`" : "<:nl_red_circle:1577490818887852124> `Desligado`",
+                    value: dbc.get(`canais.sistema_carrinho`) === "ON" ? "<:nl_green_circle:1583987760744894577> `Ligado`" : "<:nl_red_circle:1583988000902348840> `Desligado`",
                     inline:true
                 },
                 {
@@ -758,7 +758,7 @@ module.exports = {
                 new EmbedBuilder()
                 .setAuthor({ name: "Configurando Canais", iconURL: interaction.user.displayAvatarURL({ dynamic: true })})
                 .setColor(dbc.get("color"))
-                .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Selecione o canal que será definido como canal de feedbacks. Será um canal que após alguém fizer alguma compra o bot marcará o cliente no canal de feedbacks para fazer uma avaliação do produto comprado.`)
+                .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Selecione o canal que será definido como canal de feedbacks. Será um canal que após alguém fizer alguma compra o bot marcará o cliente no canal de feedbacks para fazer uma avaliação do produto comprado.`)
             ], components: [select, row]})
         }
         if (interaction.customId === "config_pagamentos_canais_public") {
@@ -781,7 +781,7 @@ module.exports = {
                 new EmbedBuilder()
                 .setAuthor({ name: "Configurando Canais", iconURL: interaction.user.displayAvatarURL({ dynamic: true })})
                 .setColor(dbc.get("color"))
-                .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Selecione o canal que será definido como canal vendas públicas. Ele ficará visível para todos verem as suas vendas.`)
+                .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Selecione o canal que será definido como canal vendas públicas. Ele ficará visível para todos verem as suas vendas.`)
             ], components: [select, row]})
         }
         if (interaction.customId === "config_pagamentos_canais_priv") {
@@ -804,7 +804,7 @@ module.exports = {
                 new EmbedBuilder()
                 .setAuthor({ name: "Configurando Canais", iconURL: interaction.user.displayAvatarURL({ dynamic: true })})
                 .setColor(dbc.get("color"))
-                .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Selecione o canal que será definido como canal vendas privada. É importante que você selecione um canal privado, pois algumas informações do produto vendido serão informadas.`)
+                .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Selecione o canal que será definido como canal vendas privada. É importante que você selecione um canal privado, pois algumas informações do produto vendido serão informadas.`)
             ], components: [select, row]})
         }
         if (interaction.customId === "config_pagamentos_canais_cargocliente") {
@@ -826,7 +826,7 @@ module.exports = {
                 new EmbedBuilder()
                 .setAuthor({ name: "Configurando Canais", iconURL: interaction.user.displayAvatarURL({ dynamic: true })})
                 .setColor(dbc.get("color"))
-                .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Selecione o cargo que será dado após alguém fazer uma compra no seu bot.`)
+                .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Selecione o cargo que será dado após alguém fazer uma compra no seu bot.`)
             ], components: [select, row]})
         }
         if (interaction.customId === "config_pagamentos_canais_cargostaff") {
@@ -848,7 +848,7 @@ module.exports = {
                 new EmbedBuilder()
                 .setAuthor({ name: "Configurando Canais", iconURL: interaction.user.displayAvatarURL({ dynamic: true })})
                 .setColor(dbc.get("color"))
-                .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Selecione o cargo que poderá aprovar os pagamentos e será marcado em informações importantes.`)
+                .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Selecione o cargo que poderá aprovar os pagamentos e será marcado em informações importantes.`)
             ], components: [select, row]})
         }
         if (interaction.isChannelSelectMenu()) {
@@ -867,11 +867,11 @@ module.exports = {
                 const embed = new EmbedBuilder()
                 .setAuthor({ name: "Configurando Canais", iconURL: interaction.user.displayAvatarURL({ dynamic: true })})
                 .setColor(dbc.get("color"))
-                .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Configure os canais de vendas do seu bot.`)
+                .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Configure os canais de vendas do seu bot.`)
                 .addFields(
                     {
                         name: `Sistema Logs Carrinho:`,
-                        value: dbc.get(`canais.sistema_carrinho`) === "ON" ? "<:nl_green_circle:1577490744317452429> `Ligado`" : "<:nl_red_circle:1577490818887852124> `Desligado`",
+                        value: dbc.get(`canais.sistema_carrinho`) === "ON" ? "<:nl_green_circle:1583987760744894577> `Ligado`" : "<:nl_red_circle:1583988000902348840> `Desligado`",
                         inline:true
                     },
                     {
@@ -956,11 +956,11 @@ module.exports = {
                 const embed = new EmbedBuilder()
                 .setAuthor({ name: "Configurando Canais", iconURL: interaction.user.displayAvatarURL({ dynamic: true })})
                 .setColor(dbc.get("color"))
-                .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Configure os canais de vendas do seu bot.`)
+                .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Configure os canais de vendas do seu bot.`)
                 .addFields(
                     {
                         name: `Sistema Logs Carrinho:`,
-                        value: dbc.get(`canais.sistema_carrinho`) === "ON" ? "<:nl_green_circle:1577490744317452429> `Ligado`" : "<:nl_red_circle:1577490818887852124> `Desligado`",
+                        value: dbc.get(`canais.sistema_carrinho`) === "ON" ? "<:nl_green_circle:1583987760744894577> `Ligado`" : "<:nl_red_circle:1583988000902348840> `Desligado`",
                         inline:true
                     },
                     {
@@ -1045,11 +1045,11 @@ module.exports = {
                 const embed = new EmbedBuilder()
                 .setAuthor({ name: "Configurando Canais", iconURL: interaction.user.displayAvatarURL({ dynamic: true })})
                 .setColor(dbc.get("color"))
-                .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Configure os canais de vendas do seu bot.`)
+                .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Configure os canais de vendas do seu bot.`)
                 .addFields(
                     {
                         name: `Sistema Logs Carrinho:`,
-                        value: dbc.get(`canais.sistema_carrinho`) === "ON" ? "<:nl_green_circle:1577490744317452429> `Ligado`" : "<:nl_red_circle:1577490818887852124> `Desligado`",
+                        value: dbc.get(`canais.sistema_carrinho`) === "ON" ? "<:nl_green_circle:1583987760744894577> `Ligado`" : "<:nl_red_circle:1583988000902348840> `Desligado`",
                         inline:true
                     },
                     {
@@ -1138,11 +1138,11 @@ module.exports = {
                 const embed = new EmbedBuilder()
                 .setAuthor({ name: "Configurando Canais", iconURL: interaction.user.displayAvatarURL({ dynamic: true })})
                 .setColor(dbc.get("color"))
-                .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Configure os canais de vendas do seu bot.`)
+                .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Configure os canais de vendas do seu bot.`)
                 .addFields(
                     {
                         name: `Sistema Logs Carrinho:`,
-                        value: dbc.get(`canais.sistema_carrinho`) === "ON" ? "<:nl_green_circle:1577490744317452429> `Ligado`" : "<:nl_red_circle:1577490818887852124> `Desligado`",
+                        value: dbc.get(`canais.sistema_carrinho`) === "ON" ? "<:nl_green_circle:1583987760744894577> `Ligado`" : "<:nl_red_circle:1583988000902348840> `Desligado`",
                         inline:true
                     },
                     {
@@ -1228,11 +1228,11 @@ module.exports = {
                 const embed = new EmbedBuilder()
                 .setAuthor({ name: "Configurando Canais", iconURL: interaction.user.displayAvatarURL({ dynamic: true })})
                 .setColor(dbc.get("color"))
-                .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Configure os canais de vendas do seu bot.`)
+                .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Configure os canais de vendas do seu bot.`)
                 .addFields(
                     {
                         name: `Sistema Logs Carrinho:`,
-                        value: dbc.get(`canais.sistema_carrinho`) === "ON" ? "<:nl_green_circle:1577490744317452429> `Ligado`" : "<:nl_red_circle:1577490818887852124> `Desligado`",
+                        value: dbc.get(`canais.sistema_carrinho`) === "ON" ? "<:nl_green_circle:1583987760744894577> `Ligado`" : "<:nl_red_circle:1583988000902348840> `Desligado`",
                         inline:true
                     },
                     {
@@ -1306,13 +1306,13 @@ module.exports = {
             }
         }
         if (interaction.customId === "config_pagamentos") {
-            let sistema = `<:nl_red_circle:1577490818887852124> \`Desligado\``
-            if (dbc.get(`pagamentos.sistema`) === "ON") sistema = `<:nl_green_circle:1577490744317452429> \`Ligado\``
+            let sistema = `<:nl_red_circle:1583988000902348840> \`Desligado\``
+            if (dbc.get(`pagamentos.sistema`) === "ON") sistema = `<:nl_green_circle:1583987760744894577> \`Ligado\``
 
             const embed = new EmbedBuilder()
             .setAuthor({ name: "Configurando Pagamentos", iconURL: interaction.user.displayAvatarURL({ dynamic: true })})
             .setColor(dbc.get("color"))
-            .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Ajuste o sistema de vendas, escolha o método de pagamento e configure canais e cargos.`)
+            .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Ajuste o sistema de vendas, escolha o método de pagamento e configure canais e cargos.`)
             .addFields(
                 {
                     name: `Sistema Geral:`,
@@ -1368,7 +1368,7 @@ module.exports = {
             const embed = new EmbedBuilder()
             .setAuthor({ name: "Método de Pagamento", iconURL: interaction.user.displayAvatarURL({ dynamic: true })})
             .setColor(dbc.get("color"))
-            .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Escolha qual gateway o bot vai usar para gerar as cobranças Pix.`)
+            .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Escolha qual gateway o bot vai usar para gerar as cobranças Pix.`)
             .addFields({
                 name: `Método ativo:`,
                 value: `\`${Pagamentos.getNome()}\``,
@@ -1394,12 +1394,20 @@ module.exports = {
                 .setLabel(`Nubank (Pix manual)`)
                 .setEmoji(dbep.get(`32`)),
                 new ButtonBuilder()
+                .setStyle(atual === "imap" ? 3 : 2)
+                .setCustomId(`config_pagamentos_imap`)
+                .setLabel(`IMAP (Auto por e-mail)`)
+                .setEmoji(dbep.get(`32`)),
+            )
+            const rowVoltar = new ActionRowBuilder()
+            .addComponents(
+                new ButtonBuilder()
                 .setStyle(1)
                 .setCustomId(`config_pagamentos`)
                 .setLabel(`Voltar`)
                 .setEmoji(dbep.get(`29`)),
             )
-            await interaction.update({ embeds: [embed], components: [row], content: "" })
+            await interaction.update({ embeds: [embed], components: [row, rowVoltar], content: "" })
         }
 
         if (interaction.customId === "config_pagamentos_sistema") {
@@ -1408,13 +1416,13 @@ module.exports = {
             } else {
                 dbc.set(`pagamentos.sistema`, "ON") 
             }
-            let sistema = `<:nl_red_circle:1577490818887852124> \`Desligado\``
-            if (dbc.get(`pagamentos.sistema`) === "ON") sistema = `<:nl_green_circle:1577490744317452429> \`Ligado\``
+            let sistema = `<:nl_red_circle:1583988000902348840> \`Desligado\``
+            if (dbc.get(`pagamentos.sistema`) === "ON") sistema = `<:nl_green_circle:1583987760744894577> \`Ligado\``
 
             const embed = new EmbedBuilder()
             .setAuthor({ name: "Configurando Pagamentos", iconURL: interaction.user.displayAvatarURL({ dynamic: true })})
             .setColor(dbc.get("color"))
-            .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Ajuste o sistema de vendas, escolha o método de pagamento e configure canais e cargos.`)
+            .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Ajuste o sistema de vendas, escolha o método de pagamento e configure canais e cargos.`)
             .addFields(
                 {
                     name: `Sistema Geral:`,
@@ -1464,15 +1472,15 @@ module.exports = {
             await interaction.update({ embeds: [embed], components: [row, row2], content: "", ephemeral:true})
         }
         if (interaction.customId === "config_pagamentos_auto") {
-            let sistema = `<:nl_red_circle:1577490818887852124> \`Desligado\``
-            if (dbc.get(`pagamentos.sistema_auto`) === "ON") sistema = `<:nl_green_circle:1577490744317452429> \`Ligado\``
+            let sistema = `<:nl_red_circle:1583988000902348840> \`Desligado\``
+            if (dbc.get(`pagamentos.sistema_auto`) === "ON") sistema = `<:nl_green_circle:1583987760744894577> \`Ligado\``
             var banksBloqued = '';
             (dbc.get(`pagamentos.blockbank`) || []).map((entry, index) => {banksBloqued += `||${entry}||\n`;});
             if((dbc.get("pagamentos.blockbank") || []).length <= 0) banksBloqued = "`Nenhum Banco foi Bloqueado`";
             const embed = new EmbedBuilder()
             .setAuthor({ name: "Configurando Pagamentos", iconURL: interaction.user.displayAvatarURL({ dynamic: true })})
             .setColor(dbc.get("color"))
-            .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Configure o sistema de vendas automáticas e veja algumas informações abaixo.`)
+            .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Configure o sistema de vendas automáticas e veja algumas informações abaixo.`)
             .addFields(
                 {
                     name: `Sistema Automático:`,
@@ -1529,15 +1537,15 @@ module.exports = {
             } else {
                 Pagamentos.setMetodo("mercadopago")
             }
-            let sistema = `<:nl_red_circle:1577490818887852124> \`Desligado\``
-            if (dbc.get(`pagamentos.sistema_auto`) === "ON") sistema = `<:nl_green_circle:1577490744317452429> \`Ligado\``
+            let sistema = `<:nl_red_circle:1583988000902348840> \`Desligado\``
+            if (dbc.get(`pagamentos.sistema_auto`) === "ON") sistema = `<:nl_green_circle:1583987760744894577> \`Ligado\``
             var banksBloqued = '';
             (dbc.get(`pagamentos.blockbank`) || []).map((entry, index) => {banksBloqued += `||${entry}||\n`;});
             if((dbc.get("pagamentos.blockbank") || []).length <= 0) banksBloqued = "`Nenhum Banco foi Bloqueado`";
             const embed = new EmbedBuilder()
             .setAuthor({ name: "Configurando Pagamentos", iconURL: interaction.user.displayAvatarURL({ dynamic: true })})
             .setColor(dbc.get("color"))
-            .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Configure o sistema de vendas automáticas e veja algumas informações abaixo.`)
+            .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Configure o sistema de vendas automáticas e veja algumas informações abaixo.`)
             .addFields(
                 {
                     name: `Sistema Automático:`,
@@ -1588,8 +1596,8 @@ module.exports = {
             await interaction.update({ embeds: [embed], components: [row], content: "", ephemeral:true})
         }
         if (interaction.customId === "config_pagamentos_auto_bank") {
-            let sistema = `<:nl_red_circle:1577490818887852124> \`Desligado\``
-            if (dbc.get(`pagamentos.sistema_auto`) === "ON") sistema = `<:nl_green_circle:1577490744317452429> \`Ligado\``
+            let sistema = `<:nl_red_circle:1583988000902348840> \`Desligado\``
+            if (dbc.get(`pagamentos.sistema_auto`) === "ON") sistema = `<:nl_green_circle:1583987760744894577> \`Ligado\``
             var banksBloqued = '';
 
             (dbc.get(`pagamentos.blockbank`) || []).map((entry, index) => {banksBloqued += `||${entry}||\n`;});
@@ -1597,7 +1605,7 @@ module.exports = {
             const embed = new EmbedBuilder()
             .setAuthor({ name: "Bloqueando Bancos", iconURL: interaction.user.displayAvatarURL({ dynamic: true })})
             .setColor(dbc.get("color"))
-            .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Escreva os nomes de bancos que será bloqueados de serem usados para efetuar as compras.`)            
+            .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Escreva os nomes de bancos que será bloqueados de serem usados para efetuar as compras.`)            
             .addFields(
                 {
                     name: "Bancos Bloqueados:",
@@ -1648,8 +1656,8 @@ module.exports = {
 
             dbc.set("pagamentos.blockbank", bancos);
             interaction.followUp({ content: `${dbe.get(`6`)} | Informações atualizadas com sucesso!`, ephemeral:true})
-            let sistema = `<:nl_red_circle:1577490818887852124> \`Desligado\``
-            if (dbc.get(`pagamentos.sistema_auto`) === "ON") sistema = `<:nl_green_circle:1577490744317452429> \`Ligado\``
+            let sistema = `<:nl_red_circle:1583988000902348840> \`Desligado\``
+            if (dbc.get(`pagamentos.sistema_auto`) === "ON") sistema = `<:nl_green_circle:1583987760744894577> \`Ligado\``
             var banksBloqued = '';
 
             (dbc.get(`pagamentos.blockbank`) || []).map((entry, index) => {banksBloqued += `||${entry}||\n`;});
@@ -1657,7 +1665,7 @@ module.exports = {
             const embed = new EmbedBuilder()
             .setAuthor({ name: "Bloqueando Bancos", iconURL: interaction.user.displayAvatarURL({ dynamic: true })})
             .setColor(dbc.get("color"))
-            .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Escreva os nomes de bancos que será bloqueados de serem usados para efetuar as compras.`)            
+            .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Escreva os nomes de bancos que será bloqueados de serem usados para efetuar as compras.`)            
             .addFields(
                 {
                     name: "Bancos Bloqueados:",
@@ -1684,15 +1692,15 @@ module.exports = {
             msg.edit({ content: ``, embeds: [embed], components: [row2]})
         }
         if (interaction.customId === "config_pagamentos_auto_acesstk") {
-            let sistema = `<:nl_red_circle:1577490818887852124> \`Desligado\``
-            if (dbc.get(`pagamentos.sistema_auto`) === "ON") sistema = `<:nl_green_circle:1577490744317452429> \`Ligado\``
+            let sistema = `<:nl_red_circle:1583988000902348840> \`Desligado\``
+            if (dbc.get(`pagamentos.sistema_auto`) === "ON") sistema = `<:nl_green_circle:1583987760744894577> \`Ligado\``
             var banksBloqued = '';
             (dbc.get(`pagamentos.blockbank`) || []).map((entry, index) => {banksBloqued += `||${entry}||\n`;});
             if((dbc.get("pagamentos.blockbank") || []).length <= 0) banksBloqued = "`Nenhum Banco foi Bloqueado`";
             const embed = new EmbedBuilder()
             .setAuthor({ name: "Configurando Pagamentos", iconURL: interaction.user.displayAvatarURL({ dynamic: true })})
             .setColor(dbc.get("color"))
-            .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Selecione abaixo qual opção você deseja atribuír o seu **ACESS TOKEN** ao **BOT**.`)
+            .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Selecione abaixo qual opção você deseja atribuír o seu **ACESS TOKEN** ao **BOT**.`)
             .addFields()
             .setThumbnail(interaction.guild.iconURL({ dynamic:true }))
             let emjvol = dbep.get(`29`)
@@ -1724,15 +1732,15 @@ module.exports = {
             })
             let string = c._id
             const link = `https://auth.mercadopago.com.br/authorization?client_id=${info.clientId}&response_type=code&platform_id=mp&state=${string}&redirerect_uri=${info.red}`;
-            let sistema = `<:nl_red_circle:1577490818887852124> \`Desligado\``
-            if (dbc.get(`pagamentos.sistema_auto`) === "ON") sistema = `<:nl_green_circle:1577490744317452429> \`Ligado\``
+            let sistema = `<:nl_red_circle:1583988000902348840> \`Desligado\``
+            if (dbc.get(`pagamentos.sistema_auto`) === "ON") sistema = `<:nl_green_circle:1583987760744894577> \`Ligado\``
             var banksBloqued = '';
             (dbc.get(`pagamentos.blockbank`) || []).map((entry, index) => {banksBloqued += `||${entry}||\n`;});
             if((dbc.get("pagamentos.blockbank") || []).length <= 0) banksBloqued = "`Nenhum Banco foi Bloqueado`";
             const embed = new EmbedBuilder()
             .setAuthor({ name: "Configurando Pagamentos", iconURL: interaction.user.displayAvatarURL({ dynamic: true })})
             .setColor(dbc.get("color"))
-            .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Clique no botão **AUTORIZAR MERCADO PAGO** para que o seu acess token seja gerado.\n-`)
+            .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Clique no botão **AUTORIZAR MERCADO PAGO** para que o seu acess token seja gerado.\n-`)
             .addFields()
             .setThumbnail(interaction.guild.iconURL({ dynamic:true }))
             let emjvol = dbep.get(`29`)
@@ -1774,15 +1782,15 @@ module.exports = {
                     }).catch(() => {
                         interaction.followUp({ content: `${dbe.get(`13`)} | Ocorreu um erro ao gerar o acess token!`, ephemeral:true})
                     })
-                    let sistema = `<:nl_red_circle:1577490818887852124> \`Desligado\``
-                    if (dbc.get(`pagamentos.sistema_auto`) === "ON") sistema = `<:nl_green_circle:1577490744317452429> \`Ligado\``
+                    let sistema = `<:nl_red_circle:1583988000902348840> \`Desligado\``
+                    if (dbc.get(`pagamentos.sistema_auto`) === "ON") sistema = `<:nl_green_circle:1583987760744894577> \`Ligado\``
                     var banksBloqued = '';
                     (dbc.get(`pagamentos.blockbank`) || []).map((entry, index) => {banksBloqued += `||${entry}||\n`;});
                     if((dbc.get("pagamentos.blockbank") || []).length <= 0) banksBloqued = "`Nenhum Banco foi Bloqueado`";
                     const embed = new EmbedBuilder()
                     .setAuthor({ name: "Configurando Pagamentos", iconURL: interaction.user.displayAvatarURL({ dynamic: true })})
                     .setColor(dbc.get("color"))
-                    .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Configure o sistema de vendas automáticas e veja algumas informações abaixo.`)
+                    .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Configure o sistema de vendas automáticas e veja algumas informações abaixo.`)
                     .addFields(
                         {
                             name: `Sistema Automático:`,
@@ -1858,15 +1866,15 @@ module.exports = {
             if (text.startsWith("APP_USR-")) {
                 dbc.set(`pagamentos.acess_token`, text)
                 dbc.set(`pagamentos.acess_token_tipo`, "maior")
-                let sistema = `<:nl_red_circle:1577490818887852124> \`Desligado\``
-                if (dbc.get(`pagamentos.sistema_auto`) === "ON") sistema = `<:nl_green_circle:1577490744317452429> \`Ligado\``
+                let sistema = `<:nl_red_circle:1583988000902348840> \`Desligado\``
+                if (dbc.get(`pagamentos.sistema_auto`) === "ON") sistema = `<:nl_green_circle:1583987760744894577> \`Ligado\``
                 var banksBloqued = '';
                 (dbc.get(`pagamentos.blockbank`) || []).map((entry, index) => {banksBloqued += `||${entry}||\n`;});
                 if((dbc.get("pagamentos.blockbank") || []).length <= 0) banksBloqued = "`Nenhum Banco foi Bloqueado`";
                 const embed = new EmbedBuilder()
                 .setAuthor({ name: "Configurando Pagamentos", iconURL: interaction.user.displayAvatarURL({ dynamic: true })})
                 .setColor(dbc.get("color"))
-                .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Configure o sistema de vendas automáticas e veja algumas informações abaixo.`)
+                .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Configure o sistema de vendas automáticas e veja algumas informações abaixo.`)
                 .addFields(
                     {
                         name: `Sistema Automático:`,
@@ -1924,7 +1932,7 @@ module.exports = {
             const embed = new EmbedBuilder()
             .setAuthor({ name: "Configurando Bot", iconURL: interaction.user.displayAvatarURL({ dynamic: true })})
             .setColor(dbc.get("color"))
-            .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Selecione abaixo qual opção você deseja configurar.`)
+            .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Selecione abaixo qual opção você deseja configurar.`)
             .addFields(
                 {
                     name: `Versão:`,
@@ -1971,7 +1979,7 @@ module.exports = {
                 .setStyle(2)
                 .setCustomId(`config_painel_home`)
                 .setLabel(`Painel Principal`)
-                .setEmoji("<:nl_home:1577490741482225816>"),
+                .setEmoji("<:nl_home:1583987768906743900>"),
             )
             interaction.update({ embeds: [embed], components: [row, row2, rowvoltarprincipal], content: "", ephemeral:true})
         }
@@ -1980,7 +1988,7 @@ module.exports = {
             const embed = new EmbedBuilder()
             .setAuthor({ name: "Configurando Bot", iconURL: interaction.user.displayAvatarURL({ dynamic: true })})
             .setColor(dbc.get("color"))
-            .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Configure o seu bot e veja algumas informações abaixo.`)
+            .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Configure o seu bot e veja algumas informações abaixo.`)
             .addFields(
                 {
                     name: `Nome do Bot:`,
@@ -2024,7 +2032,7 @@ module.exports = {
                 .setStyle(2)
                 .setCustomId(`config_bot_status`)
                 .setLabel(`Alterar Status`)
-                .setEmoji(`<:nl_green_circle:1577490744317452429>`),
+                .setEmoji(`<:nl_green_circle:1583987760744894577>`),
                 new ButtonBuilder()
                 .setStyle(1)
                 .setCustomId(`config_voltar`)
@@ -2125,7 +2133,7 @@ module.exports = {
             const embed = new EmbedBuilder()
             .setAuthor({ name: "Configurando Bot", iconURL: interaction.user.displayAvatarURL({ dynamic: true })})
             .setColor(dbc.get("color"))
-            .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Configure o seu bot e veja algumas informações abaixo.`)
+            .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Configure o seu bot e veja algumas informações abaixo.`)
             .addFields(
                 {
                     name: `Nome do Bot:`,
@@ -2169,7 +2177,7 @@ module.exports = {
                 .setStyle(2)
                 .setCustomId(`config_bot_status`)
                 .setLabel(`Alterar Status`)
-                .setEmoji(`<:nl_green_circle:1577490744317452429>`),
+                .setEmoji(`<:nl_green_circle:1583987760744894577>`),
                 new ButtonBuilder()
                 .setStyle(1)
                 .setCustomId(`config_voltar`)
@@ -2189,7 +2197,7 @@ module.exports = {
                 const embed = new EmbedBuilder()
                 .setAuthor({ name: "Configurando Bot", iconURL: interaction.user.displayAvatarURL({ dynamic: true })})
                 .setColor(dbc.get("color"))
-                .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Configure o seu bot e veja algumas informações abaixo.`)
+                .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Configure o seu bot e veja algumas informações abaixo.`)
                 .addFields(
                     {
                         name: `Nome do Bot:`,
@@ -2233,7 +2241,7 @@ module.exports = {
                     .setStyle(2)
                     .setCustomId(`config_bot_status`)
                     .setLabel(`Alterar Status`)
-                    .setEmoji(`<:nl_green_circle:1577490744317452429>`),
+                    .setEmoji(`<:nl_green_circle:1583987760744894577>`),
                     new ButtonBuilder()
                     .setStyle(1)
                     .setCustomId(`config_voltar`)
@@ -2256,7 +2264,7 @@ module.exports = {
                 const embed = new EmbedBuilder()
                 .setAuthor({ name: "Configurando Bot", iconURL: interaction.user.displayAvatarURL({ dynamic: true })})
                 .setColor(dbc.get("color"))
-                .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Configure o seu bot e veja algumas informações abaixo.`)
+                .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Configure o seu bot e veja algumas informações abaixo.`)
                 .addFields(
                     {
                         name: `Nome do Bot:`,
@@ -2300,7 +2308,7 @@ module.exports = {
                     .setStyle(2)
                     .setCustomId(`config_bot_status`)
                     .setLabel(`Alterar Status`)
-                    .setEmoji(`<:nl_green_circle:1577490744317452429>`),
+                    .setEmoji(`<:nl_green_circle:1583987760744894577>`),
                     new ButtonBuilder()
                     .setStyle(1)
                     .setCustomId(`config_voltar`)
@@ -2388,9 +2396,9 @@ module.exports = {
       } catch (error) {
         console.error("[painel bot] Erro ao processar interação:", error)
         if (interaction.deferred && !interaction.replied) {
-            interaction.editReply({ content: "<:nl_close:1577490735438233793> Ocorreu um erro ao processar essa ação." }).catch(() => {})
+            interaction.editReply({ content: "<:nl_close:1583987671381057766> Ocorreu um erro ao processar essa ação." }).catch(() => {})
         } else if (!interaction.replied) {
-            interaction.reply({ content: "<:nl_close:1577490735438233793> Ocorreu um erro ao processar essa ação.", ephemeral: true }).catch(() => {})
+            interaction.reply({ content: "<:nl_close:1583987671381057766> Ocorreu um erro ao processar essa ação.", ephemeral: true }).catch(() => {})
         }
       }
     }

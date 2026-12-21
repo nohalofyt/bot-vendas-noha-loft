@@ -123,7 +123,7 @@ async function bloquearBanco(interaction, doc, banco) {
         const embeda = new EmbedBuilder()
             .setAuthor({ name: "❌ Carrinho fechado!", iconURL: interaction.user.displayAvatarURL({}) })
             .setColor("Red")
-            .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Seu carrinho foi fechado por ter um banco bloqueado nos registros!`)
+            .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Seu carrinho foi fechado por ter um banco bloqueado nos registros!`)
             .setThumbnail(interaction.user.displayAvatarURL({}))
             .setFooter({ text: `${interaction.guild.name}`, iconURL: interaction.guild.iconURL({}) })
             .setTimestamp()
@@ -215,7 +215,7 @@ async function enviarProduto(interaction, doc, banco, metodo) {
             .setTimestamp()
             .setFooter({ text: `${interaction.guild.name}`, iconURL: interaction.guild.iconURL({}) })
             .setDescription(
-                `Olá ${cliente || interaction.user} <:nl_wave:1577490782947123200>.\n- O estoque do produto acabou.\n` +
+                `Olá ${cliente || interaction.user} <:nl_wave:1583987121532698745>.\n- O estoque do produto acabou.\n` +
                 (estorno.ok
                     ? "- O valor total foi reembolsado."
                     : "- A equipe fará o reembolso manualmente. Guarde o comprovante.")
@@ -352,7 +352,7 @@ async function enviarProduto(interaction, doc, banco, metodo) {
         .setColor(dbc.get("color"))
         .setTimestamp()
         .setFooter({ text: `${interaction.guild.name}`, iconURL: interaction.guild.iconURL({}) })
-        .setDescription(`Olá ${cliente || interaction.user} <:nl_wave:1577490782947123200>\n- Seu carrinho foi aprovado com sucesso!`)
+        .setDescription(`Olá ${cliente || interaction.user} <:nl_wave:1583987121532698745>\n- Seu carrinho foi aprovado com sucesso!`)
         .addFields(
             { name: "Detalhes do carrinho:", value: `\`${carrinho.quantidade}x\` __${produto.nome}__ | R$${await formatValor(valor)}` },
             { name: "Entrega do pedido:", value: `${usarArquivo ? "**Todos os produtos estão no arquivo abaixo.**" : `${conteudo}`}` }
@@ -385,7 +385,7 @@ async function enviarProduto(interaction, doc, banco, metodo) {
             .setColor("Green")
             .setTimestamp()
             .setFooter({ text: `${interaction.guild.name}`, iconURL: interaction.guild.iconURL({}) })
-            .setDescription(`Olá ${cliente} <:nl_wave:1577490782947123200>.\n- Seu carrinho foi aprovado!`)
+            .setDescription(`Olá ${cliente} <:nl_wave:1583987121532698745>.\n- Seu carrinho foi aprovado!`)
             .addFields(
                 { name: "Detalhes do Carrinho:", value: `\`${carrinho.quantidade}x\` __${produto.nome}__ | ${valorTotal}` },
                 { name: "Data / Horário:", value: `<t:${Math.floor(new Date() / 1000)}:f> \n(<t:${~~(new Date() / 1000)}:R>)`, inline: true }
@@ -412,7 +412,7 @@ async function enviarProduto(interaction, doc, banco, metodo) {
                         .setURL(canalFeedback.url)
                 )
             setTimeout(() => {
-                cliente.send({ content: `Olá ${cliente}, tudo certo com a compra? Se sim, deixe uma avaliação por gentileza. <:nl_kiss:1577490747471437825>`, components: [rowAvaliar] }).catch(() => {})
+                cliente.send({ content: `Olá ${cliente}, tudo certo com a compra? Se sim, deixe uma avaliação por gentileza. <:nl_kiss:1583987808664817816>`, components: [rowAvaliar] }).catch(() => {})
                 canalFeedback.send({ content: `${dbe.get("28")} | ${cliente}, avalie a sua compra por gentileza!` })
                     .then(m => setTimeout(() => m.delete().catch(() => {}), 1000 * 20))
                     .catch(() => {})
@@ -469,7 +469,7 @@ async function enviarProduto(interaction, doc, banco, metodo) {
             .setColor(dbc.get("color"))
             .setTimestamp()
             .setFooter({ text: `${interaction.guild.name}`, iconURL: interaction.guild.iconURL({}) })
-            .setDescription(`Olá ${cliente} <:nl_wave:1577490782947123200>.\n- Seu carrinho foi aprovado!\n- ${dbe.get("2")} Não consegui te enviar no **privado (PV)** (DM fechada/privada). O que não pôde ser enviado no PV está **abaixo**. Este canal fecha em **5 minutos**.`)
+            .setDescription(`Olá ${cliente} <:nl_wave:1583987121532698745>.\n- Seu carrinho foi aprovado!\n- ${dbe.get("2")} Não consegui te enviar no **privado (PV)** (DM fechada/privada). O que não pôde ser enviado no PV está **abaixo**. Este canal fecha em **5 minutos**.`)
             .addFields(
                 { name: "Detalhes do carrinho:", value: `\`${carrinho.quantidade}x\` __${produto.nome}__ | R$${await formatValor(valor)}` },
                 { name: `${dbe.get("6")} Não enviado no PV`, value: `${usarArquivo ? "**Produtos no arquivo abaixo.**" : `${conteudo}`}`.slice(0, 1024) || "ver arquivo abaixo" }

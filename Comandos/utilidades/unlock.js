@@ -25,7 +25,7 @@ module.exports = {
                 new Discord.EmbedBuilder()
                 .setAuthor({ name: `${interaction.user.displayName} abriu o canal!`, iconURL: interaction.user.displayAvatarURL()})
                 .setColor(dbc.get(`color`) || "Default")
-                .setDescription(`- O usuário ${interaction.user} deu o comando \`/unlock\`, então eu resolvi abrir o canal. <:nl_wink:1577490798709317742>`)
+                .setDescription(`- O usuário ${interaction.user} deu o comando \`/unlock\`, então eu resolvi abrir o canal. <:nl_wink:1583988149691097118>`)
                 .setTimestamp()
                 .setFooter({ text: `${interaction.guild.name}`, iconURL: interaction.guild.iconURL()})
             ]

@@ -6,7 +6,7 @@
     "button": {
       "text": "Adquirir",
       "style": 2,
-      "emoji": "<:nl_shopping_bags:1577490777326751754>"
+      "emoji": "<:nl_shopping_bags:1583988058045423697>"
     }
   },
   "painel_select": {
@@ -15,7 +15,7 @@
     "select": {
       "text": "{nome}",
       "desc": "Valor: R${valor} | Disponível: {estoque}",
-      "emoji": "<:nl_package:1577490763107926066>",
+      "emoji": "<:nl_package:1583987913983533157>",
       "place": "Selecione um produto."
     }
   }

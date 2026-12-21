@@ -42,7 +42,7 @@ client.on("interactionCreate", async interaction => {
     const command = client.slashCommands.get(interaction.commandName)
     if (!command) {
         return responder(interaction, {
-            content: "<:nl_warning:1577490783886639104> | Esse comando não está disponível nesta versão do bot.",
+            content: "<:nl_warning:1583988134457122918> | Esse comando não está disponível nesta versão do bot.",
         })
     }
 

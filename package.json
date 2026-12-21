@@ -9,6 +9,8 @@
     "discord.js": "^14.26.4",
     "mercadopago": "^2.13.0",
     "qrcode": "^1.5.4",
-    "wio.db": "^4.0.22"
+    "wio.db": "^4.0.22",
+    "imapflow": "^1.0.171",
+    "mailparser": "^3.7.2"
   }
 }

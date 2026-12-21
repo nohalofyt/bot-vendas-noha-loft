@@ -30,20 +30,20 @@ function hubPayload(interaction) {
     const total = Object.keys(paineis).length
 
     const embed = baseEmbed(interaction, "Configurando Tickets")
-        .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Crie e gerencie os painéis de ticket do seu servidor. Cada painel pode ter banner, título, descrição, vários botões e um formulário de perguntas antes de abrir o atendimento.`)
+        .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Crie e gerencie os painéis de ticket do seu servidor. Cada painel pode ter banner, título, descrição, vários botões e um formulário de perguntas antes de abrir o atendimento.`)
         .addFields(
             { name: "Painéis Criados:", value: `\`${total}\``, inline: true },
             { name: "Canal de Logs:", value: `${dbt.get("settings.logChannel") ? `<#${dbt.get("settings.logChannel")}>` : "Não Definido"}`, inline: true },
         )
 
     const row = new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setStyle(ButtonStyle.Success).setCustomId("config_ticket_criar").setLabel("Criar Painel").setEmoji(emoji(dbep, "20", "<:nl_plus:1577490764009832518>")),
-        new ButtonBuilder().setStyle(ButtonStyle.Primary).setCustomId("config_ticket_listar").setLabel("Gerenciar Painéis").setEmoji(emoji(dbep, "10", "<:nl_puzzle:1577490765976698930>")),
-        new ButtonBuilder().setStyle(ButtonStyle.Secondary).setCustomId("config_ticket_logs").setLabel("Canal de Logs").setEmoji(emoji(dbep, "44", "<:nl_memo:1577490752622170235>")),
-        new ButtonBuilder().setStyle(ButtonStyle.Secondary).setCustomId("config_ticket_stats").setLabel("Estatísticas").setEmoji("<:nl_bar_chart:1577490726684598414>"),
+        new ButtonBuilder().setStyle(ButtonStyle.Success).setCustomId("config_ticket_criar").setLabel("Criar Painel").setEmoji(emoji(dbep, "20", "<:nl_plus:1583987956706709535>")),
+        new ButtonBuilder().setStyle(ButtonStyle.Primary).setCustomId("config_ticket_listar").setLabel("Gerenciar Painéis").setEmoji(emoji(dbep, "10", "<:nl_puzzle:1583987976348635247>")),
+        new ButtonBuilder().setStyle(ButtonStyle.Secondary).setCustomId("config_ticket_logs").setLabel("Canal de Logs").setEmoji(emoji(dbep, "44", "<:nl_memo:1583987849253101641>")),
+        new ButtonBuilder().setStyle(ButtonStyle.Secondary).setCustomId("config_ticket_stats").setLabel("Estatísticas").setEmoji("<:nl_bar_chart:1583987631149293762>"),
     )
     const rowvoltar = new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setStyle(ButtonStyle.Secondary).setCustomId("config_painel_home").setLabel("Painel Principal").setEmoji("<:nl_home:1577490741482225816>"),
+        new ButtonBuilder().setStyle(ButtonStyle.Secondary).setCustomId("config_painel_home").setLabel("Painel Principal").setEmoji("<:nl_home:1583987768906743900>"),
     )
 
     return { content: "", embeds: [embed], components: [row, rowvoltar] }
@@ -86,8 +86,8 @@ function statsPayload(interaction) {
         .map(([nome, qtd]) => `**${nome}**: ${qtd} ticket(s)`)
         .join("\n") || "Nenhum ticket registrado ainda."
 
-    const embed = baseEmbed(interaction, "<:nl_bar_chart:1577490726684598414> Estatísticas de Tickets")
-        .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Resumo de todos os tickets já abertos neste servidor.`)
+    const embed = baseEmbed(interaction, "<:nl_bar_chart:1583987631149293762> Estatísticas de Tickets")
+        .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Resumo de todos os tickets já abertos neste servidor.`)
         .addFields(
             { name: "Total de Tickets:", value: `\`${total}\``, inline: true },
             { name: "Abertos Agora:", value: `\`${ativos.length}\``, inline: true },
@@ -98,7 +98,7 @@ function statsPayload(interaction) {
         )
 
     const rowvoltar = new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setStyle(ButtonStyle.Secondary).setCustomId("config_ticket_voltar").setLabel("Voltar").setEmoji(emoji(dbep, "29", "<:nl_return:1577490771529965578>")),
+        new ButtonBuilder().setStyle(ButtonStyle.Secondary).setCustomId("config_ticket_voltar").setLabel("Voltar").setEmoji(emoji(dbep, "29", "<:nl_return:1583988016580399175>")),
     )
 
     return { content: "", embeds: [embed], components: [rowvoltar] }
@@ -109,7 +109,7 @@ function panelListPayload(interaction) {
     const entradas = Object.values(paineis)
 
     const rowvoltar = new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setStyle(ButtonStyle.Secondary).setCustomId("config_ticket_voltar").setLabel("Voltar").setEmoji(emoji(dbep, "29", "<:nl_return:1577490771529965578>")),
+        new ButtonBuilder().setStyle(ButtonStyle.Secondary).setCustomId("config_ticket_voltar").setLabel("Voltar").setEmoji(emoji(dbep, "29", "<:nl_return:1583988016580399175>")),
     )
 
     if (!entradas.length) {
@@ -129,7 +129,7 @@ function panelListPayload(interaction) {
         })))
 
     const embed = baseEmbed(interaction, "Gerenciando Painéis")
-        .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Selecione abaixo o painel que deseja configurar.`)
+        .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Selecione abaixo o painel que deseja configurar.`)
 
     return { content: "", embeds: [embed], components: [new ActionRowBuilder().addComponents(select), rowvoltar] }
 }
@@ -150,15 +150,15 @@ function panelDetailPayload(interaction, panelId) {
     if (painel.banner) embed.setImage(painel.banner)
 
     const row = new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setStyle(ButtonStyle.Secondary).setCustomId(`config_ticket_editar_${painel.id}`).setLabel("Editar Conteúdo").setEmoji(emoji(dbep, "1", "<:nl_pencil:1577490762189373512>")),
-        new ButtonBuilder().setStyle(ButtonStyle.Primary).setCustomId(`config_ticket_botoes_${painel.id}`).setLabel("Gerenciar Botões").setEmoji(emoji(dbep, "24", "<:nl_knobs:1577490746678972489>")),
+        new ButtonBuilder().setStyle(ButtonStyle.Secondary).setCustomId(`config_ticket_editar_${painel.id}`).setLabel("Editar Conteúdo").setEmoji(emoji(dbep, "1", "<:nl_pencil:1583987940655370270>")),
+        new ButtonBuilder().setStyle(ButtonStyle.Primary).setCustomId(`config_ticket_botoes_${painel.id}`).setLabel("Gerenciar Botões").setEmoji(emoji(dbep, "24", "<:nl_knobs:1583987816680132668>")),
     )
     const row2 = new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setStyle(ButtonStyle.Success).setCustomId(`config_ticket_publicar_${painel.id}`).setLabel(painel.canalEnvio ? "Atualizar Painel" : "Publicar Painel").setEmoji(emoji(dbep, "44", "<:nl_megaphone:1577490751217074310>")),
-        new ButtonBuilder().setStyle(ButtonStyle.Danger).setCustomId(`config_ticket_deletar_${painel.id}`).setLabel("Deletar Painel").setEmoji(emoji(dbe, "17", "<:nl_trash:1577490779629424760>")),
+        new ButtonBuilder().setStyle(ButtonStyle.Success).setCustomId(`config_ticket_publicar_${painel.id}`).setLabel(painel.canalEnvio ? "Atualizar Painel" : "Publicar Painel").setEmoji(emoji(dbep, "44", "<:nl_megaphone:1583987841510416464>")),
+        new ButtonBuilder().setStyle(ButtonStyle.Danger).setCustomId(`config_ticket_deletar_${painel.id}`).setLabel("Deletar Painel").setEmoji(emoji(dbe, "17", "<:nl_trash:1583988107059925049>")),
     )
     const rowvoltar = new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setStyle(ButtonStyle.Secondary).setCustomId("config_ticket_voltarlista").setLabel("Voltar").setEmoji(emoji(dbep, "29", "<:nl_return:1577490771529965578>")),
+        new ButtonBuilder().setStyle(ButtonStyle.Secondary).setCustomId("config_ticket_voltarlista").setLabel("Voltar").setEmoji(emoji(dbep, "29", "<:nl_return:1583988016580399175>")),
     )
 
     return { content: "", embeds: [embed], components: [row, row2, rowvoltar] }
@@ -170,14 +170,14 @@ function buttonListPayload(interaction, panelId) {
 
     const botoes = painel.botoes || []
     const rowvoltar = new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setStyle(ButtonStyle.Secondary).setCustomId(`config_ticket_painel_${painel.id}`).setLabel("Voltar").setEmoji(emoji(dbep, "29", "<:nl_return:1577490771529965578>")),
+        new ButtonBuilder().setStyle(ButtonStyle.Secondary).setCustomId(`config_ticket_painel_${painel.id}`).setLabel("Voltar").setEmoji(emoji(dbep, "29", "<:nl_return:1583988016580399175>")),
     )
     const rowadd = new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setStyle(ButtonStyle.Success).setCustomId(`config_ticket_botao_add_${painel.id}`).setLabel("Adicionar Botão").setEmoji(emoji(dbep, "20", "<:nl_plus:1577490764009832518>")).setDisabled(botoes.length >= 5),
+        new ButtonBuilder().setStyle(ButtonStyle.Success).setCustomId(`config_ticket_botao_add_${painel.id}`).setLabel("Adicionar Botão").setEmoji(emoji(dbep, "20", "<:nl_plus:1583987956706709535>")).setDisabled(botoes.length >= 5),
     )
 
     const embed = baseEmbed(interaction, `Botões: ${painel.nome}`)
-        .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Cada painel pode ter até **5 botões**, cada um abrindo um tipo diferente de ticket (categoria, cargos de staff e formulário próprios).`)
+        .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Cada painel pode ter até **5 botões**, cada um abrindo um tipo diferente de ticket (categoria, cargos de staff e formulário próprios).`)
 
     if (!botoes.length) {
         embed.addFields({ name: "Botões:", value: "Nenhum botão cadastrado ainda." })
@@ -210,21 +210,21 @@ function buttonDetailPayload(interaction, panelId, botaoId) {
             { name: "Emoji:", value: `${botao.emoji || "Nenhum"}`, inline: true },
             { name: "Nome do Canal:", value: `\`${botao.nomeCanal || "ticket-{user}"}\``, inline: true },
             { name: "Categoria:", value: `${botao.categoria ? `<#${botao.categoria}>` : "Não Definida"}`, inline: true },
-            { name: "Formulário:", value: `${botao.form?.ativo ? `<:nl_green_circle:1577490744317452429> \`Ativo (${botao.form.perguntas?.length || 0} pergunta(s))\`` : "<:nl_red_circle:1577490818887852124> \`Inativo\`"}`, inline: true },
+            { name: "Formulário:", value: `${botao.form?.ativo ? `<:nl_green_circle:1583987760744894577> \`Ativo (${botao.form.perguntas?.length || 0} pergunta(s))\`` : "<:nl_red_circle:1583988000902348840> \`Inativo\`"}`, inline: true },
             { name: "Cargos com Acesso:", value: cargos, inline: false },
         )
 
     const row = new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setStyle(ButtonStyle.Secondary).setCustomId(`config_ticket_botao_editar_${panelId}_${botaoId}`).setLabel("Editar Textos").setEmoji(emoji(dbep, "1", "<:nl_pencil:1577490762189373512>")),
-        new ButtonBuilder().setStyle(ButtonStyle.Secondary).setCustomId(`config_ticket_botao_categoria_${panelId}_${botaoId}`).setLabel("Categoria").setEmoji(emoji(dbep, "10", "<:nl_folder:1577490740143984734>")),
-        new ButtonBuilder().setStyle(ButtonStyle.Secondary).setCustomId(`config_ticket_botao_cargos_${panelId}_${botaoId}`).setLabel("Cargos Staff").setEmoji(emoji(dbep, "24", "<:nl_users:1577490788236005500>")),
+        new ButtonBuilder().setStyle(ButtonStyle.Secondary).setCustomId(`config_ticket_botao_editar_${panelId}_${botaoId}`).setLabel("Editar Textos").setEmoji(emoji(dbep, "1", "<:nl_pencil:1583987940655370270>")),
+        new ButtonBuilder().setStyle(ButtonStyle.Secondary).setCustomId(`config_ticket_botao_categoria_${panelId}_${botaoId}`).setLabel("Categoria").setEmoji(emoji(dbep, "10", "<:nl_folder:1583987745012064377>")),
+        new ButtonBuilder().setStyle(ButtonStyle.Secondary).setCustomId(`config_ticket_botao_cargos_${panelId}_${botaoId}`).setLabel("Cargos Staff").setEmoji(emoji(dbep, "24", "<:nl_users:1583988125833629727>")),
     )
     const row2 = new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setStyle(ButtonStyle.Primary).setCustomId(`config_ticket_botao_form_${panelId}_${botaoId}`).setLabel("Formulário").setEmoji(emoji(dbe, "25", "<:nl_clipboard:1577490731403186198>")),
-        new ButtonBuilder().setStyle(ButtonStyle.Danger).setCustomId(`config_ticket_botao_remover_${panelId}_${botaoId}`).setLabel("Remover Botão").setEmoji(emoji(dbe, "17", "<:nl_trash:1577490779629424760>")),
+        new ButtonBuilder().setStyle(ButtonStyle.Primary).setCustomId(`config_ticket_botao_form_${panelId}_${botaoId}`).setLabel("Formulário").setEmoji(emoji(dbe, "25", "<:nl_clipboard:1583987663596298290>")),
+        new ButtonBuilder().setStyle(ButtonStyle.Danger).setCustomId(`config_ticket_botao_remover_${panelId}_${botaoId}`).setLabel("Remover Botão").setEmoji(emoji(dbe, "17", "<:nl_trash:1583988107059925049>")),
     )
     const rowvoltar = new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setStyle(ButtonStyle.Secondary).setCustomId(`config_ticket_botoes_${panelId}`).setLabel("Voltar").setEmoji(emoji(dbep, "29", "<:nl_return:1577490771529965578>")),
+        new ButtonBuilder().setStyle(ButtonStyle.Secondary).setCustomId(`config_ticket_botoes_${panelId}`).setLabel("Voltar").setEmoji(emoji(dbep, "29", "<:nl_return:1583988016580399175>")),
     )
 
     return { content: "", embeds: [embed], components: [row, row2, rowvoltar] }
@@ -239,19 +239,19 @@ function formPayload(interaction, panelId, botaoId) {
     const ativo = !!botao.form?.ativo
 
     const embed = baseEmbed(interaction, `Formulário: ${botao.label}`)
-        .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Quando ativo, o usuário precisa responder estas perguntas em um formulário (modal) antes do ticket ser criado. Máximo de **5 perguntas** (limite do Discord).`)
-        .addFields({ name: "Status:", value: ativo ? "<:nl_green_circle:1577490744317452429> \`Ativo\`" : "<:nl_red_circle:1577490818887852124> \`Inativo\`" })
+        .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Quando ativo, o usuário precisa responder estas perguntas em um formulário (modal) antes do ticket ser criado. Máximo de **5 perguntas** (limite do Discord).`)
+        .addFields({ name: "Status:", value: ativo ? "<:nl_green_circle:1583987760744894577> \`Ativo\`" : "<:nl_red_circle:1583988000902348840> \`Inativo\`" })
 
     if (perguntas.length) {
         embed.addFields({ name: "Perguntas:", value: perguntas.map((p, i) => `\`${i + 1}.\` ${p.label}${p.required ? " *(obrigatória)*" : ""}`).join("\n") })
     }
 
     const row = new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setStyle(ativo ? ButtonStyle.Success : ButtonStyle.Danger).setCustomId(`config_ticket_form_toggle_${panelId}_${botaoId}`).setLabel(ativo ? "Formulário Ativo" : "Formulário Inativo").setEmoji(ativo ? emoji(dbep, "4", "<:nl_green_circle:1577490744317452429>") : emoji(dbep, "2", "<:nl_red_circle:1577490818887852124>")),
-        new ButtonBuilder().setStyle(ButtonStyle.Secondary).setCustomId(`config_ticket_form_add_${panelId}_${botaoId}`).setLabel("Adicionar Pergunta").setEmoji(emoji(dbep, "20", "<:nl_plus:1577490764009832518>")).setDisabled(perguntas.length >= 5),
+        new ButtonBuilder().setStyle(ativo ? ButtonStyle.Success : ButtonStyle.Danger).setCustomId(`config_ticket_form_toggle_${panelId}_${botaoId}`).setLabel(ativo ? "Formulário Ativo" : "Formulário Inativo").setEmoji(ativo ? emoji(dbep, "4", "<:nl_green_circle:1583987760744894577>") : emoji(dbep, "2", "<:nl_red_circle:1583988000902348840>")),
+        new ButtonBuilder().setStyle(ButtonStyle.Secondary).setCustomId(`config_ticket_form_add_${panelId}_${botaoId}`).setLabel("Adicionar Pergunta").setEmoji(emoji(dbep, "20", "<:nl_plus:1583987956706709535>")).setDisabled(perguntas.length >= 5),
     )
     const rowvoltar = new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setStyle(ButtonStyle.Secondary).setCustomId(`config_ticket_botao_${panelId}_${botaoId}`).setLabel("Voltar").setEmoji(emoji(dbep, "29", "<:nl_return:1577490771529965578>")),
+        new ButtonBuilder().setStyle(ButtonStyle.Secondary).setCustomId(`config_ticket_botao_${panelId}_${botaoId}`).setLabel("Voltar").setEmoji(emoji(dbep, "29", "<:nl_return:1583988016580399175>")),
     )
 
     const components = [row]
@@ -287,9 +287,9 @@ function perguntaDetailPayload(interaction, panelId, botaoId, idx) {
         )
 
     const row = new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setStyle(ButtonStyle.Secondary).setCustomId(`config_ticket_form_editar_${panelId}_${botaoId}_${idx}`).setLabel("Editar").setEmoji(emoji(dbep, "1", "<:nl_pencil:1577490762189373512>")),
-        new ButtonBuilder().setStyle(ButtonStyle.Danger).setCustomId(`config_ticket_form_remover_${panelId}_${botaoId}_${idx}`).setLabel("Remover").setEmoji(emoji(dbe, "17", "<:nl_trash:1577490779629424760>")),
-        new ButtonBuilder().setStyle(ButtonStyle.Secondary).setCustomId(`config_ticket_botao_form_${panelId}_${botaoId}`).setLabel("Voltar").setEmoji(emoji(dbep, "29", "<:nl_return:1577490771529965578>")),
+        new ButtonBuilder().setStyle(ButtonStyle.Secondary).setCustomId(`config_ticket_form_editar_${panelId}_${botaoId}_${idx}`).setLabel("Editar").setEmoji(emoji(dbep, "1", "<:nl_pencil:1583987940655370270>")),
+        new ButtonBuilder().setStyle(ButtonStyle.Danger).setCustomId(`config_ticket_form_remover_${panelId}_${botaoId}_${idx}`).setLabel("Remover").setEmoji(emoji(dbe, "17", "<:nl_trash:1583988107059925049>")),
+        new ButtonBuilder().setStyle(ButtonStyle.Secondary).setCustomId(`config_ticket_botao_form_${panelId}_${botaoId}`).setLabel("Voltar").setEmoji(emoji(dbep, "29", "<:nl_return:1583988016580399175>")),
     )
 
     return { content: "", embeds: [embed], components: [row] }
@@ -303,7 +303,7 @@ function logsPayload(interaction) {
         .setPlaceholder("Selecione o canal de logs de tickets.")
 
     const rowvoltar = new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setStyle(ButtonStyle.Secondary).setCustomId("config_ticket_voltar").setLabel("Voltar").setEmoji(emoji(dbep, "29", "<:nl_return:1577490771529965578>")),
+        new ButtonBuilder().setStyle(ButtonStyle.Secondary).setCustomId("config_ticket_voltar").setLabel("Voltar").setEmoji(emoji(dbep, "29", "<:nl_return:1583988016580399175>")),
     )
 
     const embed = baseEmbed(interaction, "Canal de Logs de Tickets")
@@ -321,7 +321,7 @@ function categoriaPayload(interaction, panelId, botaoId) {
 
     const row = new ActionRowBuilder().addComponents(select)
     const rowvoltar = new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setStyle(ButtonStyle.Secondary).setCustomId(`config_ticket_botao_${panelId}_${botaoId}`).setLabel("Voltar").setEmoji(emoji(dbep, "29", "<:nl_return:1577490771529965578>")),
+        new ButtonBuilder().setStyle(ButtonStyle.Secondary).setCustomId(`config_ticket_botao_${panelId}_${botaoId}`).setLabel("Voltar").setEmoji(emoji(dbep, "29", "<:nl_return:1583988016580399175>")),
     )
 
     const embed = baseEmbed(interaction, "Categoria do Ticket")
@@ -339,7 +339,7 @@ function cargosPayload(interaction, panelId, botaoId) {
 
     const row = new ActionRowBuilder().addComponents(select)
     const rowvoltar = new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setStyle(ButtonStyle.Secondary).setCustomId(`config_ticket_botao_${panelId}_${botaoId}`).setLabel("Voltar").setEmoji(emoji(dbep, "29", "<:nl_return:1577490771529965578>")),
+        new ButtonBuilder().setStyle(ButtonStyle.Secondary).setCustomId(`config_ticket_botao_${panelId}_${botaoId}`).setLabel("Voltar").setEmoji(emoji(dbep, "29", "<:nl_return:1583988016580399175>")),
     )
 
     const embed = baseEmbed(interaction, "Cargos de Staff")
@@ -357,7 +357,7 @@ function publicarPayload(interaction, panelId) {
 
     const row = new ActionRowBuilder().addComponents(select)
     const rowvoltar = new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setStyle(ButtonStyle.Secondary).setCustomId(`config_ticket_painel_${panelId}`).setLabel("Voltar").setEmoji(emoji(dbep, "29", "<:nl_return:1577490771529965578>")),
+        new ButtonBuilder().setStyle(ButtonStyle.Secondary).setCustomId(`config_ticket_painel_${panelId}`).setLabel("Voltar").setEmoji(emoji(dbep, "29", "<:nl_return:1583988016580399175>")),
     )
 
     const embed = baseEmbed(interaction, "Publicar Painel")

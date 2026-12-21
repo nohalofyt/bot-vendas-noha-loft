@@ -45,7 +45,7 @@ function embedCarrinho(interaction, produto) {
         .setColor(dbc.get("color") || "Default")
         .setTimestamp()
         .setFooter({ text: `${interaction.guild.name}`, iconURL: interaction.guild.iconURL({}) })
-        .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Gerencie a sua compra do produto **${produto.nome}** como desejar.`)
+        .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Gerencie a sua compra do produto **${produto.nome}** como desejar.`)
         .addFields(
             { name: "Detalhes do Carrinho:", value: `\`${dc.get(`${interaction.channel.id}.quantidade`)}x\` __${produto.nome}__ | ${textoValor(produto, interaction.channel.id)}` },
             { name: "Valor Unidade:", value: `R$${formatarValor(produto.preco)}`, inline: true },
@@ -271,7 +271,7 @@ module.exports = {
                         const embedCliente = new EmbedBuilder()
                             .setAuthor({ name: "❌ Carrinho fechado", iconURL: cliente.user.displayAvatarURL({}) })
                             .setColor("Red")
-                            .setDescription(`Olá ${cliente} <:nl_wave:1577490782947123200>.\n- Seu carrinho foi fechado.`)
+                            .setDescription(`Olá ${cliente} <:nl_wave:1583987121532698745>.\n- Seu carrinho foi fechado.`)
                             .setThumbnail(cliente.user.displayAvatarURL({}))
                             .setFooter({ text: `${interaction.guild.name}`, iconURL: interaction.guild.iconURL({}) })
                             .setTimestamp()

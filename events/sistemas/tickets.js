@@ -186,9 +186,9 @@ module.exports = {
       } catch (error) {
         console.error("[tickets] Erro ao processar interação:", error)
         if (interaction.deferred && !interaction.replied) {
-            interaction.editReply({ content: "<:nl_close:1577490735438233793> Ocorreu um erro ao processar essa ação." }).catch(() => {})
+            interaction.editReply({ content: "<:nl_close:1583987671381057766> Ocorreu um erro ao processar essa ação." }).catch(() => {})
         } else if (!interaction.replied) {
-            interaction.reply({ content: "<:nl_close:1577490735438233793> Ocorreu um erro ao processar essa ação.", ephemeral: true }).catch(() => {})
+            interaction.reply({ content: "<:nl_close:1583987671381057766> Ocorreu um erro ao processar essa ação.", ephemeral: true }).catch(() => {})
         }
       }
     },

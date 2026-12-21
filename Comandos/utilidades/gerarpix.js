@@ -11,6 +11,7 @@ const { sendMessagePixGerado, sendMessagePixCancelado, formatValor, sendMessageP
 const Pagamentos = require("../../Functions/Pagamentos")
 const KavroPay = require("../../Functions/KavroPay")
 const { gerarPayloadPix } = require("../../Functions/PixEstatico")
+const ImapPixMonitor = require("../../Functions/ImapPixMonitor")
 
 const EXPIRACAO_MS = 1000 * 60 * 20
 
@@ -129,6 +130,8 @@ module.exports = {
                     await _fluxoMercadoPago(i, msgPagamento, valor)
                 } else if (metodo === "kavropay") {
                     await _fluxoKavroPay(i, msgPagamento, valor)
+                } else if (metodo === "imap") {
+                    await _fluxoImap(i, msgPagamento, valor)
                 } else {
                     await _fluxoNubank(i, msgPagamento, valor)
                 }
@@ -177,7 +180,7 @@ async function _telaPagamento({ i, msgPag, valor, copiaECola, attachment, interv
                 estadoPagamento = "aprovado"
                 encerrar()
                 sendMessagePixSucesso(i, valor, { data: { id: resultado.id } }, comReembolso).catch(() => {})
-                msgPag.edit({ content: `<:nl_check:1577490729633190059> | Pagamento aprovado! Obrigado.`, embeds: [], components: [] }).catch(() => {})
+                msgPag.edit({ content: `<:nl_check:1583987655501152431> | Pagamento aprovado! Obrigado.`, embeds: [], components: [] }).catch(() => {})
             }
         } catch (error) {
             console.warn("[gerarpix] Falha temporária ao consultar status:", error.message)
@@ -198,7 +201,7 @@ async function _telaPagamento({ i, msgPag, valor, copiaECola, attachment, interv
     const embedPag = new EmbedBuilder()
         .setAuthor({ name: `Pagamento Gerado!`, iconURL: i.user.displayAvatarURL() })
         .setColor(dbc.get("color") || "Default")
-        .setDescription(`<:nl_wave:1577490782947123200> Olá ${i.user}\n- Seu pagamento foi gerado com sucesso! Efetue o pagamento via PIX abaixo.`)
+        .setDescription(`<:nl_wave:1583987121532698745> Olá ${i.user}\n- Seu pagamento foi gerado com sucesso! Efetue o pagamento via PIX abaixo.`)
         .addFields(
             { name: `Valor:`, value: `R$${await formatValor(valor)}`, inline: true },
             { name: `Expira em:`, value: `<t:${time2}:f> (<t:${time2}:R>)`, inline: true }
@@ -346,6 +349,38 @@ async function _fluxoKavroPay(i, msgPag, valor) {
 // ═══════════════════════════════════════════════════════════
 //  NUBANK (PIX MANUAL)
 // ═══════════════════════════════════════════════════════════
+
+async function _fluxoImap(i, msgPag, valor) {
+    const chave = String(dbc.get("pagamentos.imap.chave") || dbc.get("pagamentos.nubank.chave") || dbc.get("pagamentos.semiauto.chave") || "").trim()
+    if (!chave) throw new Error("Chave Pix do IMAP n?o configurada. Configure em /config > Pagamentos > IMAP.")
+
+    const copiaECola = gerarPayloadPix({
+        chave,
+        nome: dbc.get("pagamentos.imap.nome") || dbc.get("pagamentos.nubank.nome") || i.guild.name,
+        cidade: dbc.get("pagamentos.imap.cidade") || dbc.get("pagamentos.nubank.cidade") || "SAO PAULO",
+        valor: Number(valor),
+        txid: `PIX${Date.now()}`,
+    })
+
+    const attachment = await _gerarQrCode(copiaECola)
+
+    await _telaPagamento({
+        i,
+        msgPag,
+        valor,
+        copiaECola,
+        attachment,
+        intervaloMs: 15000,
+        comReembolso: false,
+        verificar: async () => {
+            const r = await ImapPixMonitor.confirmarPagamento({ valor, gateway: "imap" }, { pendentesMesmoValor: 1, canalId: `gerarpix_${i.user.id}` })
+            if (r && r.ok && r.pix) {
+                return { pago: true, id: r.pix.messageId || r.pix.chave || "imap", banco: r.pix.bancoNome || "Pix (IMAP)" }
+            }
+            return null
+        }
+    })
+}
 
 async function _fluxoNubank(i, msgPag, valor) {
     const chave = String(dbc.get("pagamentos.nubank.chave") || dbc.get("pagamentos.semiauto.chave") || "").trim()

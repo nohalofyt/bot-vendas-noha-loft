@@ -33,8 +33,8 @@ module.exports = {
             .setColor("FFA500")
             .setDescription(`**Expulso por:** ${executor}\n**Motivo:** \`\`\`${reason || "Nenhum motivo especificado"}\`\`\``)
             .addFields(
-                { name: "<:nl_user:1577490784746475700> Usuário Expulso:", value: `- <:nl_wave:1577490782947123200> Menção: ${member.user}\n- <:nl_contact_card:1577490737577201774> Nome: ${member.user.username}\n- <:nl_id:1577490755902247046> ID do usuário: ${member.user.id}`, inline: true },
-                { name: "<:nl_calendar:1577490728508981248> Data da Expulsão:", value: `<t:${Math.floor(Date.now() / 1000)}:F>`, inline: true }
+                { name: "<:nl_user:1583988115230687383> Usuário Expulso:", value: `- <:nl_wave:1583987121532698745> Menção: ${member.user}\n- <:nl_contact_card:1583987679517745244> Nome: ${member.user.username}\n- <:nl_id:1583987784564346942> ID do usuário: ${member.user.id}`, inline: true },
+                { name: "<:nl_calendar:1583987647481774130> Data da Expulsão:", value: `<t:${Math.floor(Date.now() / 1000)}:F>`, inline: true }
             )
             .setFooter({ text: `Servidor: ${member.guild.name}` })
             .setTimestamp();

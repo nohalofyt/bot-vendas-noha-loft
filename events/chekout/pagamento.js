@@ -10,11 +10,27 @@ const dbep = new JsonDatabase({ databasePath: "./json/emojisGlob.json" })
 const Pagamentos = require("../../Functions/Pagamentos")
 const KavroPay = require("../../Functions/KavroPay")
 const { paymentMP, paymentKavroPay, paymentNubank, formatValor } = require("../../Functions/GerenciarChekout")
+const { gerarPayloadPix } = require("../../Functions/PixEstatico")
 const { bloquearBanco, enviarProduto, deleteMessages } = require("../../Functions/CarrinhoAprovado")
 const { qrGenerator } = require("../../Lib/QRCodeLib")
+const ImapPixMonitor = require("../../Functions/ImapPixMonitor")
 
 // Guarda os pollings ativos por canal para nunca deixar dois rodando no mesmo carrinho.
 const pollings = new Map()
+
+function contarPendentesMesmoValor(valor, ignorarCanalId) {
+    try {
+        const dados = dc.toJSON() || {}
+        return Object.entries(dados).filter(([id, cart]) => {
+            if (!cart || id === ignorarCanalId) return false
+            if (cart.status !== "esperando2") return false
+            if (String(cart.gateway || "") !== "imap") return false
+            return Math.abs(Number(cart.valor) - Number(valor)) <= 0.009
+        }).length
+    } catch {
+        return 0
+    }
+}
 
 function calcularValor(produto, canalId) {
     const qtd = Number(dc.get(`${canalId}.quantidade`) || 1)
@@ -66,13 +82,24 @@ async function fecharPorInatividade(interaction) {
     const canalId = interaction.channel.id
     if (dc.get(`${canalId}.status`) !== "esperando2") return
 
-    // Nunca fechar carrinho pago: re-consulta o gateway ANTES de encerrar por inatividade.
-    // Se estiver pago, libera a entrega em vez de fechar. (Cobre polling que falhou/perdeu.)
+    // Nunca fechar carrinho pago: re-consulta o gateway/IMAP ANTES de encerrar por inatividade.
+    // Se estiver pago, libera a entrega em vez de fechar.
     try {
         const metodo = dc.get(`${canalId}.gateway`) || Pagamentos.getMetodo()
         const gatewayId = dc.get(`${canalId}.gateway_id`)
 
-        if (gatewayId && metodo !== "nubank") {
+        if (metodo === "imap") {
+            const cart = dc.get(canalId) || {}
+            const resultado = await ImapPixMonitor.confirmarPagamento(cart, {
+                canalId,
+                pendentesMesmoValor: contarPendentesMesmoValor(Number(cart.valor) || 0, canalId),
+            }).catch(() => null)
+            if (resultado?.ok && resultado.pix) {
+                const banco = resultado.pix.bancoNome ? `Pix (${resultado.pix.bancoNome})` : "Pix (IMAP)"
+                await liberarEntrega(interaction, { id: gatewayId, imap: resultado.pix }, banco, metodo)
+                return
+            }
+        } else if (gatewayId && metodo !== "nubank") {
             if (metodo === "kavropay") {
                 const status = await KavroPay.consultarStatus(gatewayId).catch(() => null)
                 if (KavroPay.estaPago(status)) {
@@ -87,7 +114,7 @@ async function fecharPorInatividade(interaction) {
                     const client = new MercadoPagoConfig({ accessToken: `${dbc.get("pagamentos.acess_token")}` })
                     const doc = await new Payment(client).get({ id: gatewayId }).catch(() => null)
                     if (doc?.status === "approved") {
-                        const banco = doc?.point_of_interaction?.transaction_data?.bank_info?.payer?.long_name || "Banco não informado"
+                        const banco = doc?.point_of_interaction?.transaction_data?.bank_info?.payer?.long_name || "Banco n?o informado"
                         if (bancoBloqueado(banco)) {
                             await bloquearBanco(interaction, { data: doc }, banco)
                             return
@@ -129,7 +156,7 @@ async function fecharPorInatividade(interaction) {
         const embedCliente = new EmbedBuilder()
             .setAuthor({ name: "❌ Carrinho fechado", iconURL: cliente.user.displayAvatarURL({}) })
             .setColor("Red")
-            .setDescription(`Olá ${cliente} <:nl_wave:1577490782947123200>.\n- Seu carrinho foi fechado por inatividade!`)
+            .setDescription(`Olá ${cliente} <:nl_wave:1583987121532698745>.\n- Seu carrinho foi fechado por inatividade!`)
             .setThumbnail(cliente.user.displayAvatarURL({}))
             .setFooter({ text: `${interaction.guild.name}`, iconURL: interaction.guild.iconURL({}) })
             .setTimestamp()
@@ -215,7 +242,7 @@ async function iniciarPagamento(interaction) {
     dc.set(`${canalId}.forma`, "pix")
 
     const anterior = dc.get(`${canalId}.gateway_id`)
-    if (anterior && dc.get(`${canalId}.metodo_anterior`) === metodo && metodo !== "nubank") {
+    if (anterior && dc.get(`${canalId}.metodo_anterior`) === metodo && metodo !== "nubank" && metodo !== "imap") {
         // Evita duplicar cobrança quando o usuário clica duas vezes em Pix.
         let pago = false
         if (metodo === "kavropay") {
@@ -247,6 +274,29 @@ async function iniciarPagamento(interaction) {
         pagamento = await paymentMP(interaction, msg, produto, valor)
     } else if (metodo === "kavropay") {
         pagamento = await paymentKavroPay(interaction, msg, produto, valor)
+    } else if (metodo === "imap") {
+        // IMAP: gera Pix est?tico (chave do IMAP) e confirma por e-mail
+        try {
+            const chave = String(dbc.get("pagamentos.imap.chave") || dbc.get("pagamentos.nubank.chave") || dbc.get("pagamentos.semiauto.chave") || "").trim()
+            if (!chave) {
+                await msg.edit({ content: `${dbe.get("13")} | Chave Pix do IMAP n?o configurada. Configure em /config > Pagamentos > IMAP.`, embeds: [], components: [] })
+                return
+            }
+            await msg.edit({ content: `${dbe.get("16")} | Gerando pagamento...` })
+            const txid = String(interaction.channel.id).replace(/\D/g, "").slice(0, 25) || "PEDIDO"
+            const copiaECola = gerarPayloadPix({
+                chave,
+                nome: dbc.get("pagamentos.imap.nome") || dbc.get("pagamentos.nubank.nome") || interaction.guild.name,
+                cidade: dbc.get("pagamentos.imap.cidade") || dbc.get("pagamentos.nubank.cidade") || "SAO PAULO",
+                valor: Number(valor),
+                txid,
+            })
+            pagamento = { data: { pix_copy_paste: copiaECola, id: txid, valor: Number(valor), produto: produto.nome, quantidade: dc.get(`${interaction.channel.id}.quantidade`) || 1 } }
+        } catch (err) {
+            console.error("[IMAP] Erro ao gerar cobran?a:", err?.message || err)
+            await msg.edit({ content: `${dbe.get("13")} | Erro ao gerar Pix para o modo IMAP.`, embeds: [], components: [] }).catch(() => {})
+            return
+        }
     } else {
         pagamento = await paymentNubank(interaction, msg, produto, valor)
     }
@@ -270,16 +320,16 @@ async function iniciarPagamento(interaction) {
 
     const attachment = await gerarQr(copiaECola)
 
-    // ── Tela de pagamento ──────────────────────────────────────────────
+    // Tela de pagamento
     const valorTotal = linhaDoTempoPagamento(interaction, produto, valor)
 
     if (metodo === "nubank") {
         const embed = new EmbedBuilder()
-            .setAuthor({ name: `🛒 Carrinho de ${interaction.user.displayName}.`, iconURL: interaction.user.displayAvatarURL({}) })
+            .setAuthor({ name: `Carrinho de ${interaction.user.displayName}.`, iconURL: interaction.user.displayAvatarURL({}) })
             .setColor(dbc.get("color"))
             .setTimestamp()
-            .setFooter({ text: "Após pagar, envie o comprovante no chat!", iconURL: interaction.guild.iconURL({}) })
-            .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Pague o valor total via Pix. Após pagar, envie o comprovante aqui para um **ADM** aprovar o carrinho.`)
+            .setFooter({ text: "Ap?s pagar, envie o comprovante no chat!", iconURL: interaction.guild.iconURL({}) })
+            .setDescription(`Ol? ${interaction.user} <:nl_wave:1583987121532698745>.\n- Pague o valor total via Pix. Ap?s pagar, envie o comprovante aqui para um **ADM** aprovar o carrinho.`)
             .addFields(
                 { name: "Detalhes do Carrinho:", value: `\`${dc.get(`${canalId}.quantidade`)}x\` __${produto.nome}__ | ${valorTotal}` }
             )
@@ -289,15 +339,15 @@ async function iniciarPagamento(interaction) {
         const row = new ActionRowBuilder()
             .addComponents(
                 new ButtonBuilder()
-                    .setStyle(2)
+                    .setStyle(1)
                     .setCustomId(`${canalId}_mostrarchave`)
-                    .setLabel("Chave Pix")
-                    .setEmoji(dbep.get("32")),
+                    .setLabel("Pix Copia e Cola")
+                    .setEmoji(dbep.get("6")),
                 new ButtonBuilder()
-                    .setStyle(2)
+                    .setStyle(1)
                     .setCustomId(`${canalId}_mostrarqrcode`)
-                    .setLabel("Qr Code")
-                    .setEmoji(dbep.get("33")),
+                    .setLabel("QR Code")
+                    .setEmoji(dbep.get("38")),
                 new ButtonBuilder()
                     .setStyle(1)
                     .setCustomId(`${canalId}_aprovarpedido`)
@@ -318,40 +368,54 @@ async function iniciarPagamento(interaction) {
         return msg.edit({ content: `${interaction.user}${cargoStaff ? ` | ${cargoStaff}` : ""}`, embeds: [embed], components: [row] })
     }
 
+    const descricaoAuto = metodo === "imap"
+        ? `Ol? ${interaction.user} <:nl_wave:1583987121532698745>.\n- Pague o valor total via Pix. A confirma??o ser? **autom?tica** quando o e-mail de \"Pix recebido\" chegar na caixa IMAP configurada.\n- Se n?o confirmar automaticamente, a equipe pode usar **Aprovar (Staff)**.`
+        : `Ol? ${interaction.user} <:nl_wave:1583987121532698745>.\n- Pague o valor total. O carrinho ser? aprovado automaticamente ap?s a confirma??o do Pix.`
+
     const embed = new EmbedBuilder()
-        .setAuthor({ name: `🛒 Carrinho de ${interaction.user.displayName}.`, iconURL: interaction.user.displayAvatarURL({}) })
+        .setAuthor({ name: `Carrinho de ${interaction.user.displayName}.`, iconURL: interaction.user.displayAvatarURL({}) })
         .setColor(dbc.get("color"))
         .setTimestamp()
         .setFooter({ text: `${interaction.guild.name}`, iconURL: interaction.guild.iconURL({}) })
-        .setDescription(`Olá ${interaction.user} <:nl_wave:1577490782947123200>.\n- Pague o valor total. O carrinho será aprovado automaticamente após a confirmação do Pix.`)
+        .setDescription(descricaoAuto)
         .addFields(
             { name: "Detalhes do Carrinho:", value: `\`${dc.get(`${canalId}.quantidade`)}x\` __${produto.nome}__ | ${valorTotal}` }
         )
         .setThumbnail(interaction.guild.iconURL({}))
 
     const row = botoesPagamento(interaction)
+    if (metodo === "imap") {
+        row.addComponents(
+            new ButtonBuilder()
+                .setStyle(1)
+                .setCustomId(`${canalId}_aprovarpedido`)
+                .setLabel("Aprovar (Staff)")
+                .setEmoji(dbep.get("38"))
+        )
+    }
     const mensagem = await msg.edit({ content: `${interaction.user}`, embeds: [embed], components: [row] })
 
     const coletor = mensagem.createMessageComponentCollector({ componentType: 2 })
     coletor.on("collect", async botao => {
         if (botao.user.id !== interaction.user.id) {
-            return botao.reply({ content: "Só o dono do carrinho pode usar esses botões.", flags: MessageFlags.Ephemeral }).catch(() => {})
+            return botao.reply({ content: "S? o dono do carrinho pode usar esses bot?es.", flags: MessageFlags.Ephemeral }).catch(() => {})
         }
         if (botao.customId === "cpc") {
             await botao.reply({ content: `\`\`\`\n${copiaECola}\n\`\`\``, flags: MessageFlags.Ephemeral })
         }
         if (botao.customId === "qrc") {
-            if (!attachment) return botao.reply({ content: "QR Code indisponível, use o Pix Copia e Cola.", flags: MessageFlags.Ephemeral })
+            if (!attachment) return botao.reply({ content: "QR Code indispon?vel, use o Pix Copia e Cola.", flags: MessageFlags.Ephemeral })
             await botao.reply({ files: [attachment], flags: MessageFlags.Ephemeral })
         }
     })
 
-    // ── Inatividade ────────────────────────────────────────────────────
+    // Inatividade (IMAP ganha janela maior por atraso de e-mail)
     setTimeout(() => {
+        if (dc.get(`${canalId}.gateway_id`) !== gatewayId) return
         fecharPorInatividade(interaction).catch(() => {})
-    }, 10 * 60 * 1000)
+    }, metodo === "imap" ? 30 * 60 * 1000 : 10 * 60 * 1000)
 
-    // ── Polling ────────────────────────────────────────────────────────
+    // Polling
     pararPolling(canalId)
 
     if (metodo === "mercadopago") {
@@ -418,6 +482,34 @@ async function iniciarPagamento(interaction) {
                 console.error("[KavroPay] Erro no polling:", error.message)
             }
         }, 3000)
+
+        pollings.set(canalId, intervalo)
+        return
+    }
+
+    if (metodo === "imap") {
+        const intervalo = setInterval(async () => {
+            const statusAtual = String(dc.get(`${canalId}.status`) || "").toLowerCase()
+            if (["cancelado", "inatividade", "aprovado", "banco_bloqueado"].includes(statusAtual)) {
+                pararPolling(canalId)
+                return
+            }
+
+            try {
+                const cart = dc.get(canalId) || {}
+                const resultado = await ImapPixMonitor.confirmarPagamento(cart, {
+                    canalId,
+                    pendentesMesmoValor: contarPendentesMesmoValor(Number(cart.valor) || 0, canalId),
+                })
+
+                if (!resultado?.ok || !resultado.pix) return
+
+                const banco = resultado.pix.bancoNome ? `Pix (${resultado.pix.bancoNome})` : "Pix (IMAP)"
+                await liberarEntrega(interaction, { id: gatewayId, imap: resultado.pix }, banco, metodo)
+            } catch (error) {
+                console.error("[IMAP] Erro no polling:", error?.message || error)
+            }
+        }, 15000)
 
         pollings.set(canalId, intervalo)
     }

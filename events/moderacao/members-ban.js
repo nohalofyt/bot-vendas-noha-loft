@@ -30,8 +30,8 @@ module.exports = {
             .setColor("FF0000")
             .setDescription(`**Banido por:** ${executor}\n**Motivo:** \`\`\`${reason || "*Sem motivo especificado*"}\`\`\``)
             .addFields(
-                { name: "<:nl_user:1577490784746475700> Usuário Banido:", value: `- <:nl_wave:1577490782947123200> Menção: ${ban.user}\n- <:nl_contact_card:1577490737577201774> Nome: ${ban.user.username}\n- <:nl_id:1577490755902247046> ID do usuário: ${ban.user.id}`, inline: true },
-                { name: "<:nl_calendar:1577490728508981248> Data do Banimento:", value: `<t:${Math.floor(Date.now() / 1000)}:F>`, inline: true }
+                { name: "<:nl_user:1583988115230687383> Usuário Banido:", value: `- <:nl_wave:1583987121532698745> Menção: ${ban.user}\n- <:nl_contact_card:1583987679517745244> Nome: ${ban.user.username}\n- <:nl_id:1583987784564346942> ID do usuário: ${ban.user.id}`, inline: true },
+                { name: "<:nl_calendar:1583987647481774130> Data do Banimento:", value: `<t:${Math.floor(Date.now() / 1000)}:F>`, inline: true }
             )
             .setFooter({ text: `Servidor: ${ban.guild.name}` })
             .setTimestamp();

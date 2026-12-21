@@ -131,7 +131,7 @@ function buildPainelContainer(panel) {
                     .setCustomId(`tkopen_${panel.id}_${b.id}`)
                     .setLabel((b.label || "Abrir Ticket").slice(0, 80))
                     .setStyle(estiloValido(b.style || ButtonStyle.Primary))
-                return aplicarEmoji(btn, b.emoji, "<:nl_ticket:1577490781734834206>")
+                return aplicarEmoji(btn, b.emoji, "<:nl_ticket:1583988089859080313>")
             })
         )
         container.addActionRowComponents(row)
@@ -159,16 +159,16 @@ function buildTicketContainer(panel, botao, respostas, opener, channelId, staffC
     )
 
     container.addTextDisplayComponents(
-        new TextDisplayBuilder().setContent(`# <:nl_ticket:1577490781734834206> ${botao.label || "Ticket"}`)
+        new TextDisplayBuilder().setContent(`# <:nl_ticket:1583988089859080313> ${botao.label || "Ticket"}`)
     )
 
-    const mensagem = (botao.mensagemAbertura || "Olá {user}, em breve alguém da nossa equipe vai te atender por aqui. Aguarde com atenção. <:nl_wave:1577490782947123200>")
+    const mensagem = (botao.mensagemAbertura || "Olá {user}, em breve alguém da nossa equipe vai te atender por aqui. Aguarde com atenção. <:nl_wave:1583987121532698745>")
         .replace(/{user}/g, `${opener}`)
     container.addTextDisplayComponents(new TextDisplayBuilder().setContent(mensagem))
 
     if (respostas && Object.keys(respostas).length) {
         container.addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small))
-        let texto = "**<:nl_clipboard:1577490731403186198> Respostas do formulário:**\n"
+        let texto = "**<:nl_clipboard:1583987663596298290> Respostas do formulário:**\n"
         for (const [pergunta, resposta] of Object.entries(respostas)) {
             texto += `\n> **${pergunta}**\n> ${resposta || "-"}\n`
         }
@@ -187,22 +187,22 @@ function buildTicketContainer(panel, botao, respostas, opener, channelId, staffC
             .setCustomId(`tkadd_${channelId}`)
             .setLabel(`Adicionar`)
             .setStyle(ButtonStyle.Secondary)
-            .setEmoji("<:nl_plus:1577490764009832518>"),
+            .setEmoji("<:nl_plus:1583987956706709535>"),
         new ButtonBuilder()
             .setCustomId(`tkremove_${channelId}`)
             .setLabel(`Remover`)
             .setStyle(ButtonStyle.Secondary)
-            .setEmoji("<:nl_minus:1577490760385691742>"),
+            .setEmoji("<:nl_minus:1583987857561747577>"),
         new ButtonBuilder()
             .setCustomId(`tkclose_${channelId}`)
             .setLabel(`Fechar`)
             .setStyle(ButtonStyle.Danger)
-            .setEmoji("<:nl_lock:1577490749954728117>"),
+            .setEmoji("<:nl_lock:1583987832886657024>"),
     )
-    aplicarEmoji(row.components[0], "<:nl_raise_hand:1577490770259218517>", "<:nl_raise_hand:1577490770259218517>")
-    aplicarEmoji(row.components[1], "<:nl_plus:1577490764009832518>", "<:nl_plus:1577490764009832518>")
-    aplicarEmoji(row.components[2], "<:nl_minus:1577490760385691742>", "<:nl_minus:1577490760385691742>")
-    aplicarEmoji(row.components[3], "<:nl_lock:1577490749954728117>", "<:nl_lock:1577490749954728117>")
+    aplicarEmoji(row.components[0], "<:nl_raise_hand:1583987992282800269>", "<:nl_raise_hand:1583987992282800269>")
+    aplicarEmoji(row.components[1], "<:nl_plus:1583987956706709535>", "<:nl_plus:1583987956706709535>")
+    aplicarEmoji(row.components[2], "<:nl_minus:1583987857561747577>", "<:nl_minus:1583987857561747577>")
+    aplicarEmoji(row.components[3], "<:nl_lock:1583987832886657024>", "<:nl_lock:1583987832886657024>")
     container.addActionRowComponents(row)
 
     if (staffClaim) {
@@ -350,7 +350,7 @@ async function closeTicket(channel, closedBy, guild, motivo) {
         }
     }
 
-    await channel.send({ content: `<:nl_lock:1577490749954728117> | Ticket fechado por ${closedBy}. Este canal será apagado em alguns segundos...` }).catch(() => {})
+    await channel.send({ content: `<:nl_lock:1583987832886657024> | Ticket fechado por ${closedBy}. Este canal será apagado em alguns segundos...` }).catch(() => {})
     setTimeout(() => channel.delete(`Ticket fechado por ${closedBy.tag}`).catch(() => {}), 5000)
 }
 

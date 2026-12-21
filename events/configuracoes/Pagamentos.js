@@ -123,6 +123,7 @@ function limparConfigIMAP() {
 }
 
 async function painelImap(interaction) {
+    try {
     const cfg = dbc.get("pagamentos.imap") || {}
     const metodoAtual = Pagamentos.getMetodo() === "imap"
     const bancos = listarBancos()
@@ -133,7 +134,7 @@ async function painelImap(interaction) {
         : selecionadosArr.map(id => bancos.find(b => b.id === id)?.nome || id).join(", ")
 
     const embed = new EmbedBuilder()
-        .setAuthor({ name: "Pagamentos - IMAP (Pix autom?tico por e-mail)", iconURL: interaction.guild.iconURL({}) })
+        .setAuthor({ name: "Pagamentos - IMAP (Pix autom?tico por e-mail)", iconURL: interaction.guild?.iconURL?.({}) || interaction.user?.displayAvatarURL?.({}) })
         .setColor(dbc.get("color") || "#5865F2")
         .setDescription(
             "<:nl_chat:1583987584250683482> **Como funciona:** o bot l? o e-mail onde seu banco envia \"Pix recebido\" e aprova o carrinho automaticamente quando o valor bater.\n" +
@@ -156,20 +157,37 @@ async function painelImap(interaction) {
 
     const selecionados = new Set(String(cfg.banco || "todos").toLowerCase().split(",").map(x => x.trim()).filter(Boolean))
     const todosSelecionado = selecionados.has("todos") || selecionados.size === 0
-    const opcoes = bancos.slice(0, 25).map(b => ({
-        label: b.nome.slice(0, 100),
-        value: b.id,
-        description: ("Confirmar Pix recebido via " + b.nome).slice(0, 100),
-        default: !todosSelecionado && selecionados.has(b.id),
-    }))
+    // Discord limita 25 op??es por select. "Todos (auto)" + 24 bancos priorit?rios.
+    const prioridade = ["mercadopago","nubank","itau","bradesco","bb","caixa","santander","inter","c6","picpay","pagbank","btg","sicredi","sicoob","neon","original","stone","infinitepay","will","next","pan","bv","agibank"];
+    const porId = new Map(bancos.map(b => [b.id, b]));
+    const ordenados = [];
+    for (const id of prioridade) { const b = porId.get(id); if (b) { ordenados.push(b); porId.delete(id); } }
+    for (const b of bancos) { if (porId.has(b.id)) { ordenados.push(b); porId.delete(b.id); } }
+    const top = ordenados.slice(0, 24);
+
+    const opcoes = [
+        {
+            label: "Todos os bancos (auto)",
+            value: "todos",
+            description: "Detecta automaticamente pelo e-mail (recomendado)",
+            emoji: { name: "??" },
+            default: todosSelecionado,
+        },
+        ...top.map(b => ({
+            label: b.nome.slice(0, 100),
+            value: b.id,
+            description: ("Confirmar Pix recebido via " + b.nome).slice(0, 100),
+            default: !todosSelecionado && selecionados.has(b.id),
+        }))
+    ]
 
     const rowBanco = new ActionRowBuilder().addComponents(
         new StringSelectMenuBuilder()
             .setCustomId("config_pagamentos_imap_banco")
-            .setPlaceholder("Selecione seu(s) banco(s) ? vazio = todos (auto)")
-            .setMinValues(0)
-            .setMaxValues(opcoes.length)
-            .addOptions(opcoes)
+            .setPlaceholder("Selecione seu(s) banco(s) (ou Todos)")
+            .setMinValues(1)
+            .setMaxValues(Math.min(25, opcoes.length))
+            .addOptions(opcoes.slice(0, 25))
     )
 
     const row1 = new ActionRowBuilder().addComponents(
@@ -185,8 +203,30 @@ async function painelImap(interaction) {
     )
 
     const payload = { embeds: [embed], components: [rowBanco, row1, row2], content: "" }
-    if (interaction.deferred || interaction.replied) return interaction.editReply(payload).catch(() => {})
-    return interaction.update(payload).catch(() => {})
+    try {
+        if (interaction.deferred || interaction.replied) return await interaction.editReply(payload)
+        return await interaction.update(payload)
+    } catch (e) {
+        // fallback: tenta responder de outro modo para n?o cair no watchdog
+        try {
+            if (!interaction.deferred && !interaction.replied) await interaction.deferUpdate()
+            return await interaction.editReply(payload)
+        } catch (e2) {
+            console.error("[Pagamentos] Erro ao renderizar painel IMAP:", e2?.message || e2)
+            try {
+                if (interaction.deferred || interaction.replied) return await interaction.followUp({ content: "<:nl_warning:1583988134457122918> | Erro ao abrir painel IMAP: " + String(e2?.message || e2).slice(0, 180), flags: 64 })
+                return await interaction.reply({ content: "<:nl_warning:1583988134457122918> | Erro ao abrir painel IMAP: " + String(e2?.message || e2).slice(0, 180), flags: 64 })
+            } catch {}
+        }
+    }
+    } catch (err) {
+        console.error("[Pagamentos] Erro interno painelImap:", err)
+        try {
+            const msg = { content: "<:nl_warning:1583988134457122918> | Erro ao abrir painel IMAP: " + String(err?.message || err).slice(0, 180), flags: 64 }
+            if (interaction.deferred || interaction.replied) return await interaction.followUp(msg)
+            return await interaction.reply(msg)
+        } catch {}
+    }
 }
 
 module.exports = {
@@ -198,11 +238,26 @@ module.exports = {
             // ── Abertura dos painéis ───────────────────────────────────────
             if (customId === "config_pagamentos_kavropay") return painelKavroPay(interaction)
             if (customId === "config_pagamentos_nubank") return painelNubank(interaction)
-            if (customId === "config_pagamentos_imap") return painelImap(interaction)
+            if (customId === "config_pagamentos_imap") {
+                try {
+                    // ack r?pido para nunca cair no watchdog ("n?o respondeu a tempo")
+                    if (!interaction.deferred && !interaction.replied) {
+                        await interaction.deferUpdate().catch(() => {})
+                    }
+                    return await painelImap(interaction)
+                } catch (e) {
+                    console.error("[Pagamentos] Erro ao abrir painel IMAP:", e)
+                    const msg = { content: "<:nl_warning:1583988134457122918> | Erro ao abrir painel IMAP: " + String(e?.message || e).slice(0, 180), flags: 64 }
+                    if (interaction.deferred || interaction.replied) return interaction.followUp(msg).catch(() => {})
+                    return interaction.reply(msg).catch(() => {})
+                }
+            }
 
             if (customId === "config_pagamentos_imap_banco" && interaction.isStringSelectMenu()) {
-                const values = Array.isArray(interaction.values) ? interaction.values.map(v => String(v).toLowerCase()).filter(Boolean) : []
-                const banco = values.length ? values.join(",") : "todos"
+                let values = Array.isArray(interaction.values) ? interaction.values.map(v => String(v).toLowerCase()).filter(Boolean) : []
+                if (values.length === 0) values = ["todos"]
+                // se "todos" foi selecionado junto com outros, prioriza "todos"
+                const banco = values.includes("todos") ? "todos" : values.join(",")
                 dbc.set("pagamentos.imap.banco", banco)
                 if (!interaction.deferred && !interaction.replied) await interaction.deferUpdate().catch(() => {})
                 return painelImap(interaction)

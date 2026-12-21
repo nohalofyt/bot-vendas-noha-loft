@@ -1,4 +1,4 @@
-const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ModalBuilder, TextInputBuilder } = require("discord.js")
+const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ModalBuilder, TextInputBuilder, StringSelectMenuBuilder } = require("discord.js")
 const { JsonDatabase } = require("wio.db")
 
 const dbc = new JsonDatabase({ databasePath: "./json/botconfig.json" })
@@ -68,14 +68,14 @@ async function painelKavroPay(interaction) {
 
 /////// NUBANK (PIX MANUAL) //////
 
-async function painelNubank(interaction) {
+async function painelNubank(interaction) { // semi-manual
     const chave = String(dbc.get("pagamentos.nubank.chave") || dbc.get("pagamentos.semiauto.chave") || "").trim()
     const tipo = dbc.get("pagamentos.nubank.tipo") || dbc.get("pagamentos.semiauto.tipo") || "Não informado"
     const nome = dbc.get("pagamentos.nubank.nome") || "Não informado"
     const cidade = dbc.get("pagamentos.nubank.cidade") || "Não informado"
 
     const embed = new EmbedBuilder()
-        .setAuthor({ name: "Configurando Nubank (Pix manual)", iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
+        .setAuthor({ name: "Configurando Pix semi-manual", iconURL: interaction.user.displayAvatarURL({ dynamic: true }) })
         .setColor(dbc.get("color"))
         .setDescription(
             `Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Neste método o Pix vai direto para a sua chave, sem gateway. ` +
@@ -125,29 +125,52 @@ function limparConfigIMAP() {
 async function painelImap(interaction) {
     const cfg = dbc.get("pagamentos.imap") || {}
     const metodoAtual = Pagamentos.getMetodo() === "imap"
-    const bancos = listarBancos().map(b => b.nome).join(", ")
+    const bancos = listarBancos()
+    const selecionadoRaw = String(cfg.banco || "todos").toLowerCase()
+    const selecionadosArr = selecionadoRaw.split(",").map(x => x.trim()).filter(Boolean)
+    const nomeBanco = (selecionadosArr.length === 0 || selecionadosArr.includes("todos"))
+        ? "Todos (detecta pelo e-mail)"
+        : selecionadosArr.map(id => bancos.find(b => b.id === id)?.nome || id).join(", ")
 
     const embed = new EmbedBuilder()
         .setAuthor({ name: "Pagamentos - IMAP (Pix autom?tico por e-mail)", iconURL: interaction.guild.iconURL({}) })
         .setColor(dbc.get("color") || "#5865F2")
         .setDescription(
             "<:nl_chat:1583987584250683482> **Como funciona:** o bot l? o e-mail onde seu banco envia \"Pix recebido\" e aprova o carrinho automaticamente quando o valor bater.\n" +
-            "<:nl_gift:1583987784509894696> **Bancos suportados (parser):** " + bancos + ".\n\n" +
+            "<:nl_gift:1583987784509894696> **Selecione seu banco abaixo** (ou deixe em \"Todos\").\n\n" +
             "<:nl_info:1583987614559113296> **Importante:**\n" +
             "- Use e-mail dedicado e **senha de app** (n?o a senha normal).\n" +
-            "- Configure a chave Pix de recebimento (a mesma usada no Nubank/manual) para gerar o QR.\n" +
-            "- O bot confirma por **valor + janela de tempo** e evita e-mails duplicados. Se houver 2 carrinhos com mesmo valor ao mesmo tempo, n?o auto-confirma (seguran?a).\n" +
-            "- Mercado Pago j? ? autom?tico por API; IMAP ? ?til para bancos sem API no bot."
+            "- Configure a chave Pix de recebimento para gerar o QR.\n" +
+            "- Confirma por **valor + janela de tempo** e evita e-mails duplicados. Se houver 2 carrinhos com mesmo valor ao mesmo tempo, n?o auto-confirma (seguran?a)."
         )
         .addFields(
             { name: "Status do m?todo", value: metodoAtual ? "<:nl_green_circle:1583987760744894577> `Ativo`" : "<:nl_red_circle:1583988000902348840> `Inativo`", inline: true },
+            { name: "Banco selecionado", value: "`" + nomeBanco + "`", inline: true },
+            { name: "Janela / Pasta", value: "`" + (cfg.janela_minutos || 30) + " min` / `" + (cfg.mailbox || "INBOX") + "`", inline: true },
             { name: "IMAP Host", value: cfg.host ? "```\n" + cfg.host + "\n```" : "`N?o configurado.`", inline: true },
             { name: "Porta / SSL", value: "```\n" + (cfg.port || 993) + " / " + (String(cfg.secure || "true") !== "false" ? "SSL ON" : "SSL OFF") + "\n```", inline: true },
             { name: "E-mail (usu?rio)", value: cfg.user ? "```\n" + cfg.user + "\n```" : "`N?o configurado.`", inline: true },
             { name: "Senha / Senha de app", value: cfg.pass ? "`Configurada (oculta)`" : "`N?o configurada.`", inline: true },
-            { name: "Caixa / Filtro banco / Janela", value: "```\nPasta: " + (cfg.mailbox || "INBOX") + " | Banco: " + (cfg.banco || "todos") + " | Janela: " + (cfg.janela_minutos || 30) + " min\n```", inline: false },
-            { name: "Chave Pix (recebimento)", value: (cfg.chave || dbc.get("pagamentos.nubank.chave") || dbc.get("pagamentos.semiauto.chave")) ? "```\n" + (cfg.chave || dbc.get("pagamentos.nubank.chave") || dbc.get("pagamentos.semiauto.chave")) + "\n```" : "`Use a mesma do Nubank/Manual ou configure aqui.`", inline: false },
+            { name: "Chave Pix (recebimento)", value: (cfg.chave || dbc.get("pagamentos.nubank.chave") || dbc.get("pagamentos.semiauto.chave")) ? "```\n" + (cfg.chave || dbc.get("pagamentos.nubank.chave") || dbc.get("pagamentos.semiauto.chave")) + "\n```" : "`Use a mesma do Semi-manual ou configure aqui.`", inline: false },
         )
+
+    const selecionados = new Set(String(cfg.banco || "todos").toLowerCase().split(",").map(x => x.trim()).filter(Boolean))
+    const todosSelecionado = selecionados.has("todos") || selecionados.size === 0
+    const opcoes = bancos.slice(0, 25).map(b => ({
+        label: b.nome.slice(0, 100),
+        value: b.id,
+        description: ("Confirmar Pix recebido via " + b.nome).slice(0, 100),
+        default: !todosSelecionado && selecionados.has(b.id),
+    }))
+
+    const rowBanco = new ActionRowBuilder().addComponents(
+        new StringSelectMenuBuilder()
+            .setCustomId("config_pagamentos_imap_banco")
+            .setPlaceholder("Selecione seu(s) banco(s) ? vazio = todos (auto)")
+            .setMinValues(0)
+            .setMaxValues(opcoes.length)
+            .addOptions(opcoes)
+    )
 
     const row1 = new ActionRowBuilder().addComponents(
         botaoAtivar("imap", "1583987976822886613"),
@@ -161,7 +184,9 @@ async function painelImap(interaction) {
         botaoVoltar(),
     )
 
-    return interaction.update({ embeds: [embed], components: [row1, row2], content: "" })
+    const payload = { embeds: [embed], components: [rowBanco, row1, row2], content: "" }
+    if (interaction.deferred || interaction.replied) return interaction.editReply(payload).catch(() => {})
+    return interaction.update(payload).catch(() => {})
 }
 
 module.exports = {
@@ -174,6 +199,14 @@ module.exports = {
             if (customId === "config_pagamentos_kavropay") return painelKavroPay(interaction)
             if (customId === "config_pagamentos_nubank") return painelNubank(interaction)
             if (customId === "config_pagamentos_imap") return painelImap(interaction)
+
+            if (customId === "config_pagamentos_imap_banco" && interaction.isStringSelectMenu()) {
+                const values = Array.isArray(interaction.values) ? interaction.values.map(v => String(v).toLowerCase()).filter(Boolean) : []
+                const banco = values.length ? values.join(",") : "todos"
+                dbc.set("pagamentos.imap.banco", banco)
+                if (!interaction.deferred && !interaction.replied) await interaction.deferUpdate().catch(() => {})
+                return painelImap(interaction)
+            }
 
             // ── Troca de método ────────────────────────────────────────────
             if (customId === "config_pagamentos_usar_kavropay") {
@@ -208,7 +241,7 @@ module.exports = {
                             new TextInputBuilder().setCustomId("pass").setLabel("Senha / Senha de app").setPlaceholder("Cole a senha de app aqui").setStyle(1).setRequired(true)
                         ),
                         new ActionRowBuilder().addComponents(
-                            new TextInputBuilder().setCustomId("mailbox_banco_janela").setLabel("Pasta;Banco;JanelaMin (INBOX;todos;30)").setPlaceholder("INBOX;todos;30").setStyle(1).setRequired(false).setValue(String(dbc.get("pagamentos.imap.mailbox") || "INBOX") + ";" + String(dbc.get("pagamentos.imap.banco") || "todos") + ";" + String(dbc.get("pagamentos.imap.janela_minutos") || 30))
+                            new TextInputBuilder().setCustomId("mailbox_janela").setLabel("Pasta IMAP e janela (min)").setPlaceholder("INBOX;30").setStyle(1).setRequired(false).setValue(String(dbc.get("pagamentos.imap.mailbox") || "INBOX") + ";" + String(dbc.get("pagamentos.imap.janela_minutos") || 30))
                         ),
                     )
                 return interaction.showModal(modal)
@@ -219,14 +252,14 @@ module.exports = {
                 const portSecure = (interaction.fields.getTextInputValue("port_secure") || "993;true").trim()
                 const user = interaction.fields.getTextInputValue("user").trim()
                 const pass = interaction.fields.getTextInputValue("pass")
-                const extra = (interaction.fields.getTextInputValue("mailbox_banco_janela") || "INBOX;todos;30").trim()
+                const extra = (interaction.fields.getTextInputValue("mailbox_janela") || "INBOX;30").trim()
                 const parts1 = portSecure.split(";")
                 const parts2 = extra.split(";")
                 const port = Math.max(1, Number((parts1[0] || "993").trim()) || 993)
                 const secure = String(parts1[1] === undefined ? "true" : parts1[1]).trim().toLowerCase() !== "false"
                 const mailbox = String(parts2[0] || "INBOX").trim() || "INBOX"
-                const banco = String(parts2[1] || "todos").trim().toLowerCase() || "todos"
-                const janela = Math.max(5, Number((parts2[2] || "30").trim()) || 30)
+                const banco = String(dbc.get("pagamentos.imap.banco") || "todos").trim().toLowerCase() || "todos"
+                const janela = Math.max(5, Number((parts2[1] || "30").trim()) || 30)
                 dbc.set("pagamentos.imap.host", host)
                 dbc.set("pagamentos.imap.port", port)
                 dbc.set("pagamentos.imap.secure", secure ? "true" : "false")
@@ -288,7 +321,7 @@ module.exports = {
                 limparConfigIMAP()
                 await interaction.deferUpdate().catch(() => {})
                 await painelImap(interaction)
-                return interaction.followUp({ content: "Configura??o IMAP limpa (chave Pix IMAP tamb?m removida; a do Nubank/manual permanece).", ephemeral: true }).catch(() => {})
+                return interaction.followUp({ content: "Configura??o IMAP limpa (chave Pix IMAP tamb?m removida; a do Semi-manual permanece).", ephemeral: true }).catch(() => {})
             }
 
             // ── KavroPay: credenciais ──────────────────────────────────────

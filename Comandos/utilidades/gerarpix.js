@@ -347,7 +347,7 @@ async function _fluxoKavroPay(i, msgPag, valor) {
 }
 
 // ═══════════════════════════════════════════════════════════
-//  NUBANK (PIX MANUAL)
+//  PIX SEMI-MANUAL (Nubank/qualquer chave)
 // ═══════════════════════════════════════════════════════════
 
 async function _fluxoImap(i, msgPag, valor) {

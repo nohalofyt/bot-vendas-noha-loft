@@ -120,10 +120,10 @@ async function aprovarManualmente(interaction) {
 
     dc.set(`${canalId}.status`, "aprovado")
     dc.set(`${canalId}.forma`, "manualmente")
-    dc.set(`${canalId}.banco`, "Aprovado manualmente (Pix direto)")
+    dc.set(`${canalId}.banco`, "Aprovado manualmente (Pix semi-manual)")
 
     await interaction.deferUpdate().catch(() => {})
-    await enviarProduto(interaction, "manual", "Aprovado manualmente (Pix direto)", "nubank")
+    await enviarProduto(interaction, "manual", "Aprovado manualmente (Pix semi-manual)", "nubank")
 }
 
 module.exports = {

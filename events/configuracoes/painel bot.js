@@ -1391,7 +1391,7 @@ module.exports = {
                 new ButtonBuilder()
                 .setStyle(atual === "nubank" ? 3 : 2)
                 .setCustomId(`config_pagamentos_nubank`)
-                .setLabel(`Nubank (Pix manual)`)
+                .setLabel(`Pix semi-manual`)
                 .setEmoji(dbep.get(`32`)),
                 new ButtonBuilder()
                 .setStyle(atual === "imap" ? 3 : 2)

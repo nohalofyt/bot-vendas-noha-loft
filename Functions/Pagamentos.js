@@ -7,7 +7,7 @@ const dbc = new JsonDatabase({ databasePath: "./json/botconfig.json" })
 const METODOS = {
     mercadopago: { nome: "Mercado Pago", emoji: "16" },
     kavropay: { nome: "KavroPay", emoji: "9" },
-    nubank: { nome: "Nubank (Pix manual)", emoji: "17" },
+    nubank: { nome: "Pix semi-manual", emoji: "17" },
     imap: { nome: "Pix automático (IMAP)", emoji: "32" },
 }
 

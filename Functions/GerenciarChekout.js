@@ -120,7 +120,7 @@ async function paymentKavroPay(interaction, msg, produto, valor) {
     }
 }
 
-/////// NUBANK (PIX MANUAL) //////
+/////// PIX SEMI-MANUAL (chave est?tica) //////
 
 async function paymentNubank(interaction, msg, produto, valor) {
     try {

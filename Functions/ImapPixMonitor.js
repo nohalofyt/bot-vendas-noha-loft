@@ -203,7 +203,10 @@ async function buscarPixRecentes(opts = {}) {
                     continue
                 }
 
-                if (cfg.bancoFiltro && cfg.bancoFiltro !== "todos" && pix.bancoId !== cfg.bancoFiltro) {
+                // filtro de banco: "todos" ou lista separada por v?rgula (multi-sele??o)
+                const filtrosBanco = String(cfg.bancoFiltro || "todos").toLowerCase().split(",").map(x => x.trim()).filter(Boolean);
+                const aceitaTodos = filtrosBanco.length === 0 || filtrosBanco.includes("todos");
+                if (!aceitaTodos && !filtrosBanco.includes(String(pix.bancoId || "").toLowerCase())) {
                     marcarProcessado(chave, { tipo: "outro_banco", banco: pix.bancoId })
                     continue
                 }

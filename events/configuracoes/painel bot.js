@@ -1361,7 +1361,7 @@ module.exports = {
             )
             await interaction.update({ embeds: [embed], components: [row, row2], content: "", ephemeral:true})
         }
-        if (interaction.customId === "config_pagamentos_metodo") {
+        if (interaction.customId === "config_pagamentos_metodo" || interaction.customId === "config_pagamentos_m?todo" || interaction.customId === "config_pagamentos_m?todo") {
             const Pagamentos = require("../../Functions/Pagamentos")
             const atual = Pagamentos.getMetodo()
 

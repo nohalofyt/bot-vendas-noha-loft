@@ -170,7 +170,6 @@ async function painelImap(interaction) {
             label: "Todos os bancos (auto)",
             value: "todos",
             description: "Detecta automaticamente pelo e-mail (recomendado)",
-            emoji: { name: "??" },
             default: todosSelecionado,
         },
         ...top.map(b => ({
@@ -191,14 +190,14 @@ async function painelImap(interaction) {
     )
 
     const row1 = new ActionRowBuilder().addComponents(
-        botaoAtivar("imap", "1583987976822886613"),
-        new ButtonBuilder().setStyle(1).setCustomId("config_pagamentos_imap_conexao").setLabel("Configurar conex?o IMAP").setEmoji("1583987614559113296"),
-        new ButtonBuilder().setStyle(1).setCustomId("config_pagamentos_imap_pix").setLabel("Configurar chave Pix").setEmoji("1583987784509894696"),
+        botaoAtivar("imap", dbep.get("16")),
+        new ButtonBuilder().setStyle(1).setCustomId("config_pagamentos_imap_conexao").setLabel("Configurar conex?o IMAP").setEmoji(dbep.get("10")),
+        new ButtonBuilder().setStyle(1).setCustomId("config_pagamentos_imap_pix").setLabel("Configurar chave Pix").setEmoji(dbep.get("15")),
     )
 
     const row2 = new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setStyle(2).setCustomId("config_pagamentos_imap_testar").setLabel("Testar conex?o").setEmoji("1583987760744894577"),
-        new ButtonBuilder().setStyle(2).setCustomId("config_pagamentos_imap_limpar").setLabel("Limpar config IMAP").setEmoji("1583987406829383783"),
+        new ButtonBuilder().setStyle(2).setCustomId("config_pagamentos_imap_testar").setLabel("Testar conex?o").setEmoji(dbep.get("4")),
+        new ButtonBuilder().setStyle(2).setCustomId("config_pagamentos_imap_limpar").setLabel("Limpar config IMAP").setEmoji(dbep.get("2")),
         botaoVoltar(),
     )
 

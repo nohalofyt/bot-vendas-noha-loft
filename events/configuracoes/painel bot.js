@@ -1342,8 +1342,8 @@ module.exports = {
                 .setEmoji(dbc.get(`pagamentos.sistema`) === "ON" ? emjon : emjoff),
                 new ButtonBuilder()
                 .setStyle(1)
-                .setCustomId("config_pagamentos_método")
-                .setLabel('Método de Pagamento')
+                .setCustomId("config_pagamentos_metodo")
+                .setLabel('M?todo de pagamento')
                 .setEmoji(dbep.get("15")),
             )
             const row2 = new ActionRowBuilder()
@@ -1361,16 +1361,16 @@ module.exports = {
             )
             await interaction.update({ embeds: [embed], components: [row, row2], content: "", ephemeral:true})
         }
-        if (interaction.customId === "config_pagamentos_método") {
+        if (interaction.customId === "config_pagamentos_metodo") {
             const Pagamentos = require("../../Functions/Pagamentos")
             const atual = Pagamentos.getMetodo()
 
             const embed = new EmbedBuilder()
-            .setAuthor({ name: "Método de Pagamento", iconURL: interaction.user.displayAvatarURL({ dynamic: true })})
+            .setAuthor({ name: "M?todo de pagamento", iconURL: interaction.user.displayAvatarURL({ dynamic: true })})
             .setColor(dbc.get("color"))
-            .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Escolha qual gateway o bot vai usar para gerar as cobranças Pix.`)
+            .setDescription(`Ol? ${interaction.user} <:nl_wave:1583987121532698745>.\n- Escolha qual gateway o bot vai usar para gerar as cobran?as Pix.`)
             .addFields({
-                name: `Método ativo:`,
+                name: `M?todo ativo:`,
                 value: `\`${Pagamentos.getNome()}\``,
                 inline: true
             })
@@ -1452,8 +1452,8 @@ module.exports = {
                 .setEmoji(dbc.get(`pagamentos.sistema`) === "ON" ? emjon : emjoff),
                 new ButtonBuilder()
                 .setStyle(1)
-                .setCustomId("config_pagamentos_método")
-                .setLabel('Método de Pagamento')
+                .setCustomId("config_pagamentos_metodo")
+                .setLabel('M?todo de pagamento')
                 .setEmoji(dbep.get("15")),
             )
             const row2 = new ActionRowBuilder()
@@ -1524,7 +1524,7 @@ module.exports = {
                 .setEmoji(emjesc),
                 new ButtonBuilder()
                 .setStyle(1)
-                .setCustomId(`config_pagamentos_método`)
+                .setCustomId(`config_pagamentos_metodo`)
                 .setLabel(`Voltar`)
                 .setEmoji(emjvol),
             )
@@ -1589,7 +1589,7 @@ module.exports = {
                 .setEmoji(emjesc),
                 new ButtonBuilder()
                 .setStyle(1)
-                .setCustomId(`config_pagamentos_método`)
+                .setCustomId(`config_pagamentos_metodo`)
                 .setLabel(`Voltar`)
                 .setEmoji(emjvol),
             )
@@ -1834,7 +1834,7 @@ module.exports = {
                         .setEmoji(emjesc),
                         new ButtonBuilder()
                         .setStyle(1)
-                        .setCustomId(`config_pagamentos_método`)
+                .setCustomId(`config_pagamentos_metodo`)
                         .setLabel(`Voltar`)
                         .setEmoji(emjvol),
                     )

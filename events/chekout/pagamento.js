@@ -114,7 +114,7 @@ async function fecharPorInatividade(interaction) {
                     const client = new MercadoPagoConfig({ accessToken: `${dbc.get("pagamentos.acess_token")}` })
                     const doc = await new Payment(client).get({ id: gatewayId }).catch(() => null)
                     if (doc?.status === "approved") {
-                        const banco = doc?.point_of_interaction?.transaction_data?.bank_info?.payer?.long_name || "Banco n?o informado"
+                        const banco = doc?.point_of_interaction?.transaction_data?.bank_info?.payer?.long_name || "Banco não informado"
                         if (bancoBloqueado(banco)) {
                             await bloquearBanco(interaction, { data: doc }, banco)
                             return
@@ -275,11 +275,11 @@ async function iniciarPagamento(interaction) {
     } else if (metodo === "kavropay") {
         pagamento = await paymentKavroPay(interaction, msg, produto, valor)
     } else if (metodo === "imap") {
-        // IMAP: gera Pix est?tico (chave do IMAP) e confirma por e-mail
+        // IMAP: gera Pix estático (chave do IMAP) e confirma por e-mail
         try {
             const chave = String(dbc.get("pagamentos.imap.chave") || dbc.get("pagamentos.nubank.chave") || dbc.get("pagamentos.semiauto.chave") || "").trim()
             if (!chave) {
-                await msg.edit({ content: `${dbe.get("13")} | Chave Pix do IMAP n?o configurada. Configure em /config > Pagamentos > IMAP.`, embeds: [], components: [] })
+                await msg.edit({ content: `${dbe.get("13")} | Chave Pix do IMAP não configurada. Configure em /config > Pagamentos > IMAP.`, embeds: [], components: [] })
                 return
             }
             await msg.edit({ content: `${dbe.get("16")} | Gerando pagamento...` })
@@ -293,7 +293,7 @@ async function iniciarPagamento(interaction) {
             })
             pagamento = { data: { pix_copy_paste: copiaECola, id: txid, valor: Number(valor), produto: produto.nome, quantidade: dc.get(`${interaction.channel.id}.quantidade`) || 1 } }
         } catch (err) {
-            console.error("[IMAP] Erro ao gerar cobran?a:", err?.message || err)
+            console.error("[IMAP] Erro ao gerar cobrança:", err?.message || err)
             await msg.edit({ content: `${dbe.get("13")} | Erro ao gerar Pix para o modo IMAP.`, embeds: [], components: [] }).catch(() => {})
             return
         }
@@ -328,8 +328,8 @@ async function iniciarPagamento(interaction) {
             .setAuthor({ name: `Carrinho de ${interaction.user.displayName}.`, iconURL: interaction.user.displayAvatarURL({}) })
             .setColor(dbc.get("color"))
             .setTimestamp()
-            .setFooter({ text: "Ap?s pagar, envie o comprovante no chat!", iconURL: interaction.guild.iconURL({}) })
-            .setDescription(`Ol? ${interaction.user} <:nl_wave:1583987121532698745>.\n- Pague o valor total via Pix. Ap?s pagar, envie o comprovante aqui para um **ADM** aprovar o carrinho.`)
+            .setFooter({ text: "Após pagar, envie o comprovante no chat!", iconURL: interaction.guild.iconURL({}) })
+            .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Pague o valor total via Pix. Após pagar, envie o comprovante aqui para um **ADM** aprovar o carrinho.`)
             .addFields(
                 { name: "Detalhes do Carrinho:", value: `\`${dc.get(`${canalId}.quantidade`)}x\` __${produto.nome}__ | ${valorTotal}` }
             )
@@ -369,8 +369,8 @@ async function iniciarPagamento(interaction) {
     }
 
     const descricaoAuto = metodo === "imap"
-        ? `Ol? ${interaction.user} <:nl_wave:1583987121532698745>.\n- Pague o valor total via Pix. A confirma??o ser? **autom?tica** quando o e-mail de \"Pix recebido\" chegar na caixa IMAP configurada.\n- Se n?o confirmar automaticamente, a equipe pode usar **Aprovar (Staff)**.`
-        : `Ol? ${interaction.user} <:nl_wave:1583987121532698745>.\n- Pague o valor total. O carrinho ser? aprovado automaticamente ap?s a confirma??o do Pix.`
+        ? `Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Pague o valor total via Pix. A confirmação será **automática** quando o e-mail de \"Pix recebido\" chegar na caixa IMAP configurada.\n- Se não confirmar automaticamente, a equipe pode usar **Aprovar (Staff)**.`
+        : `Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Pague o valor total. O carrinho será aprovado automaticamente após a confirmação do Pix.`
 
     const embed = new EmbedBuilder()
         .setAuthor({ name: `Carrinho de ${interaction.user.displayName}.`, iconURL: interaction.user.displayAvatarURL({}) })
@@ -398,13 +398,13 @@ async function iniciarPagamento(interaction) {
     const coletor = mensagem.createMessageComponentCollector({ componentType: 2 })
     coletor.on("collect", async botao => {
         if (botao.user.id !== interaction.user.id) {
-            return botao.reply({ content: "S? o dono do carrinho pode usar esses bot?es.", flags: MessageFlags.Ephemeral }).catch(() => {})
+            return botao.reply({ content: "Só o dono do carrinho pode usar esses botões.", flags: MessageFlags.Ephemeral }).catch(() => {})
         }
         if (botao.customId === "cpc") {
             await botao.reply({ content: `\`\`\`\n${copiaECola}\n\`\`\``, flags: MessageFlags.Ephemeral })
         }
         if (botao.customId === "qrc") {
-            if (!attachment) return botao.reply({ content: "QR Code indispon?vel, use o Pix Copia e Cola.", flags: MessageFlags.Ephemeral })
+            if (!attachment) return botao.reply({ content: "QR Code indisponível, use o Pix Copia e Cola.", flags: MessageFlags.Ephemeral })
             await botao.reply({ files: [attachment], flags: MessageFlags.Ephemeral })
         }
     })

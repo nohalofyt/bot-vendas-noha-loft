@@ -1343,7 +1343,7 @@ module.exports = {
                 new ButtonBuilder()
                 .setStyle(1)
                 .setCustomId("config_pagamentos_metodo")
-                .setLabel('M?todo de pagamento')
+                .setLabel('Método de pagamento')
                 .setEmoji(dbep.get("15")),
             )
             const row2 = new ActionRowBuilder()
@@ -1361,16 +1361,16 @@ module.exports = {
             )
             await interaction.update({ embeds: [embed], components: [row, row2], content: "", ephemeral:true})
         }
-        if (interaction.customId === "config_pagamentos_metodo" || interaction.customId === "config_pagamentos_m?todo" || interaction.customId === "config_pagamentos_m?todo") {
+        if (interaction.customId === "config_pagamentos_metodo") {
             const Pagamentos = require("../../Functions/Pagamentos")
             const atual = Pagamentos.getMetodo()
 
             const embed = new EmbedBuilder()
-            .setAuthor({ name: "M?todo de pagamento", iconURL: interaction.user.displayAvatarURL({ dynamic: true })})
+            .setAuthor({ name: "Método de pagamento", iconURL: interaction.user.displayAvatarURL({ dynamic: true })})
             .setColor(dbc.get("color"))
-            .setDescription(`Ol? ${interaction.user} <:nl_wave:1583987121532698745>.\n- Escolha qual gateway o bot vai usar para gerar as cobran?as Pix.`)
+            .setDescription(`Olá ${interaction.user} <:nl_wave:1583987121532698745>.\n- Escolha qual gateway o bot vai usar para gerar as cobranças Pix.`)
             .addFields({
-                name: `M?todo ativo:`,
+                name: `Método ativo:`,
                 value: `\`${Pagamentos.getNome()}\``,
                 inline: true
             })
@@ -1453,7 +1453,7 @@ module.exports = {
                 new ButtonBuilder()
                 .setStyle(1)
                 .setCustomId("config_pagamentos_metodo")
-                .setLabel('M?todo de pagamento')
+                .setLabel('Método de pagamento')
                 .setEmoji(dbep.get("15")),
             )
             const row2 = new ActionRowBuilder()

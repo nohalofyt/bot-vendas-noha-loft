@@ -352,7 +352,7 @@ async function _fluxoKavroPay(i, msgPag, valor) {
 
 async function _fluxoImap(i, msgPag, valor) {
     const chave = String(dbc.get("pagamentos.imap.chave") || dbc.get("pagamentos.nubank.chave") || dbc.get("pagamentos.semiauto.chave") || "").trim()
-    if (!chave) throw new Error("Chave Pix do IMAP n?o configurada. Configure em /config > Pagamentos > IMAP.")
+    if (!chave) throw new Error("Chave Pix do IMAP não configurada. Configure em /config > Pagamentos > IMAP.")
 
     const copiaECola = gerarPayloadPix({
         chave,

@@ -193,8 +193,8 @@ async function buscarPixRecentes(opts = {}) {
                 })
 
                 if (!pix) {
-                    // Marca como ignorado s? quando claramente N?O ? Pix recebido.
-                    // Se parece Pix recebido mas faltou valor/banco, n?o consome (pode ser formato novo).
+                    // Marca como ignorado só quando claramente NÃO é Pix recebido.
+                    // Se parece Pix recebido mas faltou valor/banco, não consome (pode ser formato novo).
                     const combinado = (subject + " " + body).toLowerCase()
                     const parecePixRecebido = (combinado.includes("pix") && (combinado.includes("receb") || combinado.includes("credit")))
                     if (!parecePixRecebido) {
@@ -203,7 +203,7 @@ async function buscarPixRecentes(opts = {}) {
                     continue
                 }
 
-                // filtro de banco: "todos" ou lista separada por v?rgula (multi-sele??o)
+                // filtro de banco: "todos" ou lista separada por vírgula (multi-seleção)
                 const filtrosBanco = String(cfg.bancoFiltro || "todos").toLowerCase().split(",").map(x => x.trim()).filter(Boolean);
                 const aceitaTodos = filtrosBanco.length === 0 || filtrosBanco.includes("todos");
                 if (!aceitaTodos && !filtrosBanco.includes(String(pix.bancoId || "").toLowerCase())) {
